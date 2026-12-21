@@ -1,0 +1,3368 @@
+[
+  {
+    "slug": "data-model",
+    "title": "Data Model",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [],
+    "definition": "A description of entities, their attributes, and the rules that connect them.",
+    "implementation": "Start with the meaning of one record before choosing storage types.",
+    "illustration": "An enrollment links one student to one course offering. A student can enroll again in a later offering.",
+    "related": [
+      "schema",
+      "grain"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "schema",
+    "title": "Schema",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [
+      "DDL",
+      "database schema"
+    ],
+    "definition": "A formal specification of tables, fields, types, and constraints in a database.",
+    "implementation": "In PostgreSQL, a schema also names a namespace. Qualify objects in shared environments.",
+    "sql": "CREATE SCHEMA sales;\nCREATE TABLE sales.orders (id bigint PRIMARY KEY);\nSELECT table_schema, table_name FROM information_schema.tables WHERE table_schema='sales';",
+    "dialect": "PostgreSQL",
+    "related": [
+      "primary-key",
+      "online-schema-migration"
+    ],
+    "source": {
+      "title": "PostgreSQL · Schemas",
+      "url": "https://www.postgresql.org/docs/current/ddl-schemas.html"
+    }
+  },
+  {
+    "slug": "primary-key",
+    "title": "Primary Key",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [
+      "PK"
+    ],
+    "definition": "A column or set of columns that uniquely identifies each row and disallows nulls.",
+    "implementation": "Prefer stable identifiers. Changing a widely referenced key can trigger expensive cascading updates.",
+    "sql": "CREATE TABLE items (id bigint PRIMARY KEY, label text);\nINSERT INTO items VALUES (1,'Ink'),(2,'Ink');\nSELECT * FROM items ORDER BY id;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "foreign-key",
+      "candidate-key"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "foreign-key",
+    "title": "Foreign Key",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [
+      "FK"
+    ],
+    "definition": "A constraint that links values in one table to a unique key in another.",
+    "implementation": "Choose delete behavior explicitly and consider indexing the referencing columns for joins and parent deletes.",
+    "sql": "CREATE TABLE users (id int PRIMARY KEY);\nCREATE TABLE posts (author int REFERENCES users(id));\nINSERT INTO users VALUES (7);\nINSERT INTO posts VALUES (7);\nSELECT * FROM posts;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "primary-key",
+      "referential-integrity"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "candidate-key",
+    "title": "Candidate Key",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [],
+    "definition": "A minimal set of attributes that uniquely identifies a record.",
+    "implementation": "Minimal means that dropping any attribute loses uniqueness. Enforce every candidate key even after selecting a primary key.",
+    "illustration": "A seat number repeats across flights. Flight instance and seat number together identify a seat assignment.",
+    "related": [
+      "primary-key",
+      "composite-key"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "composite-key",
+    "title": "Composite Key",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [],
+    "definition": "A key formed from two or more columns used together.",
+    "implementation": "Order the supporting index to match common lookup prefixes.",
+    "sql": "CREATE TABLE seat (flight int, seat text, PRIMARY KEY (flight,seat));\nINSERT INTO seat VALUES (42,'1A'),(43,'1A');\nSELECT * FROM seat;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "composite-index",
+      "junction-table"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "junction-table",
+    "title": "Junction Table",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [
+      "bridge table",
+      "many to many"
+    ],
+    "definition": "A table that represents a many-to-many relationship between two entities.",
+    "implementation": "Give each pair a unique constraint when membership can occur only once. Store relationship attributes on the link.",
+    "illustration": "A membership row stores user_id, team_id and joined_at. A team has many users and each user may join many teams.",
+    "related": [
+      "foreign-key",
+      "composite-key",
+      "property-graph"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "surrogate-key",
+    "title": "Surrogate Key",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [
+      "synthetic key"
+    ],
+    "definition": "An identifier assigned by the system with no business meaning of its own.",
+    "implementation": "Keep a separate unique constraint for the source identity to avoid duplicates on replay.",
+    "sql": "CREATE TABLE source_item (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, sku text UNIQUE NOT NULL);\nINSERT INTO source_item(sku) VALUES ('AB24'),('QR10') RETURNING *;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "candidate-key",
+      "slowly-changing-dimension"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "decimal-precision",
+    "title": "Decimal Precision",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [
+      "fixed precision",
+      "exact numeric",
+      "money"
+    ],
+    "definition": "The maximum number of significant decimal digits supported by a numeric type.",
+    "implementation": "Use exact numeric storage for currency. Specify scale and rounding policy at each conversion boundary.",
+    "sql": "SELECT 123.456::numeric(8,2) AS rounded, 0.1::numeric + 0.2::numeric AS total;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "decimal-scale",
+      "round"
+    ],
+    "source": {
+      "title": "PostgreSQL · Numeric types",
+      "url": "https://www.postgresql.org/docs/current/datatype-numeric.html"
+    }
+  },
+  {
+    "slug": "decimal-scale",
+    "title": "Decimal Scale",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [],
+    "definition": "The number of decimal places relative to the decimal point in a fixed-scale number.",
+    "implementation": "PostgreSQL rounds excess fractional digits on assignment. Ensure the rounded integer part fits.",
+    "sql": "SELECT 19.995::numeric(6,2) AS price, 19.995::numeric(6,3) AS raw;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "decimal-precision",
+      "round"
+    ],
+    "source": {
+      "title": "PostgreSQL · Numeric types",
+      "url": "https://www.postgresql.org/docs/current/datatype-numeric.html"
+    }
+  },
+  {
+    "slug": "normalization",
+    "title": "Normalization",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "database normalization",
+      "normalisation"
+    ],
+    "definition": "Organizing data into related tables to reduce redundancy and prevent update anomalies.",
+    "implementation": "Identify functional dependencies first. Verify that joining the decomposed relations recovers exactly the original facts.",
+    "illustration": "An order stores customer_id. A separate customer record holds the current name, so one edit updates the name for every order.",
+    "related": [
+      "functional-dependency",
+      "third-normal-form-3nf",
+      "denormalization",
+      "normalize-an-order-table"
+    ],
+    "source": {
+      "title": "Microsoft · Database normalization",
+      "url": "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description"
+    }
+  },
+  {
+    "slug": "functional-dependency",
+    "title": "Functional Dependency",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [],
+    "definition": "A rule that one set of attributes determines exactly one value for another.",
+    "implementation": "Check business rules across time. A dependency observed in a small sample can be coincidental.",
+    "illustration": "If each department has one current manager, department_id determines manager_id. Historical assignments also require a time dimension.",
+    "related": [
+      "third-normal-form-3nf",
+      "boyce-codd-normal-form"
+    ],
+    "source": {
+      "title": "Database System Concepts · Relational database design",
+      "url": "https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf"
+    }
+  },
+  {
+    "slug": "first-normal-form-1nf",
+    "title": "First Normal Form (1NF)",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "1NF"
+    ],
+    "definition": "A relation has a single value from the declared domain at each row and column intersection.",
+    "implementation": "Choose atomic values according to the operations you need. Repeating groups make independent checks difficult.",
+    "illustration": "Replace phone_1, phone_2 and phone_3 with a contact_phone table containing one number per record.",
+    "related": [
+      "second-normal-form-2nf",
+      "junction-table"
+    ],
+    "source": {
+      "title": "Microsoft · Database normalization",
+      "url": "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description"
+    }
+  },
+  {
+    "slug": "second-normal-form-2nf",
+    "title": "Second Normal Form (2NF)",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "2NF"
+    ],
+    "definition": "A relation in 1NF where each non-prime attribute depends on the whole of every candidate key.",
+    "implementation": "Look for dependencies on proper subsets of composite candidate keys. A prime attribute belongs to some candidate key.",
+    "illustration": "In order_line(order_id, product_id, product_name, qty), product_name depends only on product_id. Move it to product.",
+    "related": [
+      "first-normal-form-1nf",
+      "third-normal-form-3nf",
+      "composite-key"
+    ],
+    "source": {
+      "title": "Microsoft · Database normalization",
+      "url": "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description"
+    }
+  },
+  {
+    "slug": "third-normal-form-3nf",
+    "title": "Third Normal Form (3NF)",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "3NF"
+    ],
+    "definition": "Every nontrivial functional dependency has a superkey on the left or a prime attribute on the right.",
+    "implementation": "A superkey uniquely identifies a row. A prime attribute belongs to at least one candidate key.",
+    "illustration": "In employee(id, dept_id, dept_name), dept_id determines a non-prime dept_name. Store the department name in its own relation.",
+    "related": [
+      "boyce-codd-normal-form",
+      "second-normal-form-2nf",
+      "normalize-an-order-table"
+    ],
+    "source": {
+      "title": "Microsoft · Database normalization",
+      "url": "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description"
+    }
+  },
+  {
+    "slug": "boyce-codd-normal-form",
+    "title": "Boyce–Codd Normal Form",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "BCNF"
+    ],
+    "definition": "A stronger normal form requiring every determinant of a nontrivial functional dependency to be a superkey.",
+    "implementation": "A lossless BCNF decomposition may require a join to enforce an original dependency.",
+    "illustration": "In class(student, subject, tutor), suppose tutor determines subject and each student has one tutor per subject. Split into tutor_subject and student_tutor, then check the per-subject rule across the join.",
+    "related": [
+      "third-normal-form-3nf",
+      "lossless-join"
+    ],
+    "source": {
+      "title": "Database System Concepts · Relational database design",
+      "url": "https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf"
+    }
+  },
+  {
+    "slug": "lossless-join",
+    "title": "Lossless Join",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [],
+    "definition": "A decomposition whose parts can be joined to reconstruct the original relation exactly.",
+    "implementation": "For a binary decomposition under functional dependencies, the shared attributes must determine at least one side.",
+    "illustration": "Splitting city and street lists by country can invent city–street pairs. Keep an address key to preserve the original pairings.",
+    "related": [
+      "functional-dependency",
+      "normalization"
+    ],
+    "source": {
+      "title": "Database System Concepts · Relational database design",
+      "url": "https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf"
+    }
+  },
+  {
+    "slug": "denormalization",
+    "title": "Denormalization",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [],
+    "definition": "Intentionally duplicating or precomputing data to serve a measured read pattern.",
+    "implementation": "Define the source of truth, how copies refresh, and how much lag callers can tolerate.",
+    "illustration": "Store a product’s review count on the product row. Compare it with a fresh count and repair drift after failures.",
+    "related": [
+      "materialized-view",
+      "normalization",
+      "reconcile-two-datasets"
+    ],
+    "source": {
+      "title": "Microsoft · Database normalization",
+      "url": "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description"
+    }
+  },
+  {
+    "slug": "referential-integrity",
+    "title": "Referential Integrity",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "data integrity"
+    ],
+    "definition": "The rule that references point to existing records whenever a match is required.",
+    "implementation": "Use non-null foreign keys for mandatory relationships. Check historical imports for orphan rows.",
+    "sql": "WITH orders(customer) AS (VALUES (1),(3)), customers(id) AS (VALUES (1),(2)) SELECT * FROM orders o WHERE NOT EXISTS (SELECT 1 FROM customers c WHERE c.id=o.customer);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "foreign-key",
+      "audit-foreign-keys"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "check-constraint",
+    "title": "Check Constraint",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [],
+    "definition": "A condition evaluated on inserted or updated rows to reject invalid values.",
+    "implementation": "In SQL, a check passes on true or unknown. Add NOT NULL when missing values must also fail.",
+    "sql": "CREATE TABLE samples (value numeric NOT NULL CHECK (value BETWEEN 0 AND 1));\nINSERT INTO samples VALUES (0.25),(1) RETURNING *;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "referential-integrity",
+      "data-contract"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "b-tree-index",
+    "title": "B-tree Index",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [
+      "B-tree",
+      "btree"
+    ],
+    "definition": "A balanced tree that keeps keys in order for fast lookups and range scans.",
+    "implementation": "Each branch narrows the search to a smaller range of keys. High fan-out keeps the path from root to leaf short.",
+    "sql": "CREATE TABLE readings AS SELECT n AS id FROM generate_series(1,10000) AS n;\nCREATE INDEX reading_id ON readings USING btree(id);\nANALYZE readings;\nEXPLAIN SELECT id FROM readings WHERE id BETWEEN 80 AND 90;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "composite-index",
+      "selectivity",
+      "query-plan"
+    ],
+    "source": {
+      "title": "PostgreSQL · Index types",
+      "url": "https://www.postgresql.org/docs/current/indexes-types.html"
+    }
+  },
+  {
+    "slug": "hash-index",
+    "title": "Hash Index",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [],
+    "definition": "An index that routes an exact-match lookup to a bucket computed from the key.",
+    "implementation": "Hash collisions require equality checks. PostgreSQL hash indexes support equality and cannot satisfy ordered scans.",
+    "sql": "CREATE TABLE directory (code text);\nCREATE INDEX by_code ON directory USING hash(code);\nINSERT INTO directory VALUES ('AX'),('BY');\nSELECT * FROM directory WHERE code='BY';",
+    "dialect": "PostgreSQL",
+    "related": [
+      "b-tree-index",
+      "consistent-hashing"
+    ],
+    "source": {
+      "title": "PostgreSQL · Index types",
+      "url": "https://www.postgresql.org/docs/current/indexes-types.html"
+    }
+  },
+  {
+    "slug": "composite-index",
+    "title": "Composite Index",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [
+      "multicolumn index"
+    ],
+    "definition": "An index that stores multiple fields in a specified order.",
+    "implementation": "For B-trees, put frequently tested equality columns before the first range column. Check the actual plan for skipped prefixes.",
+    "sql": "CREATE TABLE events (tenant int, at_time date);\nCREATE INDEX timeline ON events (tenant, at_time DESC);\nSELECT indexdef FROM pg_indexes WHERE tablename='events';",
+    "dialect": "PostgreSQL",
+    "related": [
+      "b-tree-index",
+      "keyset-pagination"
+    ],
+    "source": {
+      "title": "PostgreSQL · Multicolumn indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+    }
+  },
+  {
+    "slug": "partial-index",
+    "title": "Partial Index",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [],
+    "definition": "An index containing only rows that meet a defined predicate.",
+    "implementation": "The planner needs to establish that the query implies the predicate. Parameterized conditions can prevent this.",
+    "sql": "CREATE TABLE jobs (id int, done boolean);\nCREATE INDEX pending ON jobs(id) WHERE NOT done;\nSELECT indexdef FROM pg_indexes WHERE tablename='jobs';",
+    "dialect": "PostgreSQL",
+    "related": [
+      "selectivity",
+      "query-plan"
+    ],
+    "source": {
+      "title": "PostgreSQL · Partial indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-partial.html"
+    }
+  },
+  {
+    "slug": "covering-index",
+    "title": "Covering Index",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [
+      "index only scan"
+    ],
+    "definition": "An index containing all columns needed to answer a particular query.",
+    "implementation": "PostgreSQL may still visit the heap to check row visibility. Wide included values increase write cost.",
+    "sql": "CREATE TABLE stock (sku text, qty int);\nCREATE INDEX stock_read ON stock(sku) INCLUDE (qty);\nSELECT indexdef FROM pg_indexes WHERE tablename='stock';",
+    "dialect": "PostgreSQL",
+    "related": [
+      "b-tree-index",
+      "mvcc"
+    ],
+    "source": {
+      "title": "PostgreSQL · Index-only scans",
+      "url": "https://www.postgresql.org/docs/current/indexes-index-only-scans.html"
+    }
+  },
+  {
+    "slug": "inverted-index",
+    "title": "Inverted Index",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [
+      "GIN",
+      "generalized inverted index"
+    ],
+    "definition": "A mapping from component values, such as words or tags, to the records containing them.",
+    "implementation": "PostgreSQL GIN maintains postings for each key. Budget for index maintenance when documents change often.",
+    "sql": "CREATE TABLE docs (tags text[]);\nCREATE INDEX by_tag ON docs USING gin(tags);\nINSERT INTO docs VALUES (ARRAY['db','sql']), (ARRAY['web']);\nSELECT * FROM docs WHERE tags @> ARRAY['sql'];",
+    "dialect": "PostgreSQL",
+    "related": [
+      "full-text-search",
+      "vector-search"
+    ],
+    "source": {
+      "title": "PostgreSQL · Index types",
+      "url": "https://www.postgresql.org/docs/current/indexes-types.html"
+    }
+  },
+  {
+    "slug": "block-range-index",
+    "title": "Block Range Index",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [
+      "BRIN"
+    ],
+    "definition": "A compact index that summarizes groups of physical pages so scans can skip irrelevant ranges.",
+    "implementation": "BRIN works best when values correlate with physical location. Overlapping ranges increase rechecks.",
+    "illustration": "An append-only log stores timestamps in arrival order. A daily filter can discard months of pages using minimum and maximum timestamps.",
+    "related": [
+      "partitioning",
+      "b-tree-index"
+    ],
+    "source": {
+      "title": "PostgreSQL · Index types",
+      "url": "https://www.postgresql.org/docs/current/indexes-types.html"
+    }
+  },
+  {
+    "slug": "selectivity",
+    "title": "Selectivity",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [],
+    "definition": "The fraction of rows that a predicate is expected to return.",
+    "implementation": "A small matching fraction can favor an index. Estimates depend on statistics, skew and column relationships.",
+    "illustration": "A filter matching 50 of 100,000 rows has selectivity 0.0005. Reading most of the table can favor a sequential scan.",
+    "related": [
+      "planner-statistics",
+      "query-plan"
+    ],
+    "source": {
+      "title": "PostgreSQL · Planner statistics",
+      "url": "https://www.postgresql.org/docs/current/planner-stats.html"
+    }
+  },
+  {
+    "slug": "hnsw",
+    "title": "HNSW",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [
+      "hierarchical navigable small world",
+      "approximate nearest neighbor",
+      "ANN"
+    ],
+    "definition": "A layered proximity graph for approximate nearest-neighbor search over vectors.",
+    "implementation": "Hierarchical Navigable Small World search starts on sparse layers and refines candidates near the bottom. Larger search budgets generally improve recall.",
+    "illustration": "Compare a candidate list against an exact top 10. Finding 9 of those neighbors gives recall@10 of 0.9.",
+    "related": [
+      "vector-search",
+      "recall",
+      "property-graph"
+    ],
+    "source": {
+      "title": "pgvector · Approximate indexes",
+      "url": "https://github.com/pgvector/pgvector#hnsw"
+    }
+  },
+  {
+    "slug": "write-amplification",
+    "title": "Write Amplification",
+    "type": "term",
+    "category": "Indexing",
+    "categoryId": "indexing",
+    "aliases": [],
+    "definition": "The ratio of physical bytes written to logical bytes changed.",
+    "implementation": "Measure over sustained traffic so checkpoints and background compaction are represented.",
+    "illustration": "A 2 GB ingest causes 8 GB of device writes across tables and indexes. At that boundary write amplification is 4×.",
+    "related": [
+      "lsm-tree",
+      "covering-index"
+    ],
+    "source": {
+      "title": "RocksDB · Tuning guide",
+      "url": "https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide"
+    }
+  },
+  {
+    "slug": "join",
+    "title": "Join",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "table joins",
+      "SQL join"
+    ],
+    "definition": "An operation that combines rows according to a relationship between inputs.",
+    "implementation": "Check the cardinality on both sides. Duplicate keys on both sides can multiply measures unexpectedly.",
+    "sql": "WITH a(id) AS (VALUES (1),(2)), b(id,v) AS (VALUES (1,'x'),(1,'y')) SELECT * FROM a LEFT JOIN b USING(id) ORDER BY id,v;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "grain",
+      "hash-join"
+    ],
+    "source": {
+      "title": "PostgreSQL · Table expressions",
+      "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+    }
+  },
+  {
+    "slug": "query-plan",
+    "title": "Query Plan",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "execution plan",
+      "EXPLAIN ANALYZE"
+    ],
+    "definition": "The sequence of scans, joins, and other operations chosen to execute a query.",
+    "implementation": "EXPLAIN shows estimates. EXPLAIN ANALYZE runs the statement, including any side effects.",
+    "sql": "EXPLAIN ANALYZE SELECT n % 3 AS bucket, count(*) FROM generate_series(1,500) n GROUP BY 1;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "planner-statistics",
+      "tune-a-slow-query",
+      "b-tree-index"
+    ],
+    "source": {
+      "title": "PostgreSQL · Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    }
+  },
+  {
+    "slug": "hash-join",
+    "title": "Hash Join",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "A join that builds a hash table from one input and probes it with the other.",
+    "implementation": "Watch memory use and batch counts. A build side larger than available memory may spill to disk.",
+    "illustration": "Build a lookup for 2,000 stores, then stream a million sales through it using store_id.",
+    "related": [
+      "join",
+      "query-plan"
+    ],
+    "source": {
+      "title": "PostgreSQL · Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    }
+  },
+  {
+    "slug": "common-table-expression",
+    "title": "Common Table Expression",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "CTE"
+    ],
+    "definition": "A named query defined with WITH for use inside a larger statement.",
+    "implementation": "A CTE can make stages readable. Materialization and inlining depend on the engine, query and number of references.",
+    "sql": "WITH sales(amount) AS (VALUES (5),(8),(12)), big AS (SELECT * FROM sales WHERE amount>6) SELECT sum(amount) FROM big;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "recursive-query",
+      "materialized-view"
+    ],
+    "source": {
+      "title": "PostgreSQL · Recursive queries",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html"
+    }
+  },
+  {
+    "slug": "window-function",
+    "title": "Window Function",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "A calculation over a set of related rows that preserves each result row.",
+    "implementation": "Specify an explicit frame and deterministic ordering for running calculations, especially when timestamps tie.",
+    "sql": "SELECT n, sum(n) OVER (ORDER BY n ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running FROM generate_series(1,4) n;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "lag",
+      "rank",
+      "row-number"
+    ],
+    "source": {
+      "title": "PostgreSQL · Window functions",
+      "url": "https://www.postgresql.org/docs/current/functions-window.html"
+    }
+  },
+  {
+    "slug": "keyset-pagination",
+    "title": "Keyset Pagination",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "cursor pagination",
+      "seek method"
+    ],
+    "definition": "Retrieving the next page using the last observed sort key as a boundary.",
+    "implementation": "Use a unique tie-breaker and define null handling. Mutable sort keys can still cause gaps between requests.",
+    "documentedUse": "GitLab provides keyset pagination for traversing ordered database results using cursors. Its guide discusses tie-breaking and support for reverse navigation.",
+    "sql": "WITH events(t,id) AS (VALUES (2,1),(2,2),(3,3),(4,4)) SELECT * FROM events WHERE (t,id)>(2,1) ORDER BY t,id LIMIT 2;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "composite-index",
+      "mvcc"
+    ],
+    "source": {
+      "title": "GitLab · Keyset pagination",
+      "url": "https://docs.gitlab.com/development/database/keyset_pagination/"
+    }
+  },
+  {
+    "slug": "full-text-search",
+    "title": "Full-Text Search",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "FTS",
+      "lexical search"
+    ],
+    "definition": "Retrieving documents by matching normalized words or phrases against a query.",
+    "implementation": "Keep the tokenizer and language configuration consistent between indexing and querying.",
+    "sql": "SELECT to_tsvector('english','Running queries efficiently') @@ plainto_tsquery('english','run query') AS matches;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "inverted-index",
+      "vector-search"
+    ],
+    "source": {
+      "title": "PostgreSQL · Text search",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    }
+  },
+  {
+    "slug": "vector-search",
+    "title": "Vector Search",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "nearest neighbor search",
+      "embeddings",
+      "similarity search"
+    ],
+    "definition": "Retrieving items near a query vector according to a distance or similarity measure.",
+    "implementation": "Use the same embedding model and preprocessing on both sides. Benchmark against exact search with real filters.",
+    "documentedUse": "Facebook AI released Faiss for finding similar multimedia documents by comparing vectors. Its engineering article discusses how index choice affects memory, accuracy and search speed.",
+    "illustration": "For unit vectors, a dot product of 1 means the same direction. Search product descriptions by ranking the largest dot products first.",
+    "related": [
+      "hnsw",
+      "recall"
+    ],
+    "source": {
+      "title": "Meta · Image similarity search with Faiss",
+      "url": "https://engineering.fb.com/2017/03/29/data-infrastructure/faiss-a-library-for-efficient-similarity-search/"
+    }
+  },
+  {
+    "slug": "materialized-view",
+    "title": "Materialized View",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "precomputed view"
+    ],
+    "definition": "A stored query result that trades refresh work and storage for faster reads.",
+    "implementation": "Publish a freshness timestamp. PostgreSQL concurrent refresh requires a qualifying unique index and an already populated view.",
+    "sql": "CREATE MATERIALIZED VIEW totals AS SELECT sum(n) AS total FROM generate_series(1,5) n;\nREFRESH MATERIALIZED VIEW totals;\nSELECT * FROM totals;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "denormalization",
+      "data-freshness"
+    ],
+    "source": {
+      "title": "PostgreSQL · Materialized views",
+      "url": "https://www.postgresql.org/docs/current/rules-materializedviews.html"
+    }
+  },
+  {
+    "slug": "predicate-pushdown",
+    "title": "Predicate Pushdown",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Evaluating filters closer to the data source to reduce work and transfer.",
+    "implementation": "Check which predicates the source can execute. A type conversion or custom function may prevent pushdown.",
+    "illustration": "A warehouse reads only files with a matching event date before sending records to the join stage.",
+    "related": [
+      "partitioning",
+      "query-plan"
+    ],
+    "source": {
+      "title": "BigQuery · Optimize query computation",
+      "url": "https://cloud.google.com/bigquery/docs/best-practices-performance-compute"
+    }
+  },
+  {
+    "slug": "etl",
+    "title": "ETL",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "extract transform load"
+    ],
+    "definition": "Extract, transform, load is a pipeline that prepares source records before writing them into a target system.",
+    "implementation": "Keep replayable source batches and version the transformations. Account for rejected rows.",
+    "illustration": "A billing export is validated, converted to a common currency and loaded into a monthly revenue table.",
+    "related": [
+      "elt",
+      "staging-table",
+      "bulk-data-load"
+    ],
+    "source": {
+      "title": "AWS · How ETL works",
+      "url": "https://aws.amazon.com/what-is/etl/"
+    }
+  },
+  {
+    "slug": "elt",
+    "title": "ELT",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "extract load transform"
+    ],
+    "definition": "Extract, load, transform is a pipeline that lands data first and transforms it inside the destination.",
+    "implementation": "Restrict access to raw data and isolate transformation workloads from interactive queries.",
+    "illustration": "Land immutable daily files in a warehouse, then use SQL to derive reporting tables.",
+    "related": [
+      "etl",
+      "data-lineage"
+    ],
+    "source": {
+      "title": "AWS · How ETL works",
+      "url": "https://aws.amazon.com/what-is/etl/"
+    }
+  },
+  {
+    "slug": "staging-table",
+    "title": "Staging Table",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "data staging"
+    ],
+    "definition": "A temporary landing area for inspecting incoming records before publication.",
+    "implementation": "Attach batch and source identifiers. Validate type conversions and uniqueness before merging.",
+    "illustration": "Import date strings as text, quarantine impossible dates and cast only accepted records into the target.",
+    "related": [
+      "data-contract",
+      "bulk-data-load"
+    ],
+    "source": {
+      "title": "Amazon Redshift · Staging tables",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/merge-create-staging-table.html"
+    }
+  },
+  {
+    "slug": "change-data-capture",
+    "title": "Change Data Capture",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "CDC"
+    ],
+    "definition": "A technique for propagating inserts, updates, and deletes from a source to downstream systems.",
+    "implementation": "Coordinate the initial snapshot and log position. Preserve source ordering where updates depend on one another.",
+    "illustration": "After a snapshot at offset 420, apply subsequent events in order. Record progress only after the target commit.",
+    "related": [
+      "write-ahead-log",
+      "idempotency",
+      "incremental-replication"
+    ],
+    "source": {
+      "title": "Debezium · PostgreSQL connector",
+      "url": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html"
+    }
+  },
+  {
+    "slug": "idempotency",
+    "title": "Idempotency",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "idempotent writes"
+    ],
+    "definition": "The property that applying the same operation repeatedly has the same effect as applying it once.",
+    "implementation": "Use a stable event identifier and commit deduplication together with the effect. Compare payloads for conflicting reuse.",
+    "sql": "CREATE TABLE inbox (event_id int PRIMARY KEY);\nINSERT INTO inbox VALUES (1),(1),(2) ON CONFLICT DO NOTHING;\nSELECT count(*) FROM inbox;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "upsert",
+      "change-data-capture"
+    ],
+    "source": {
+      "title": "Amazon Builders’ Library · Idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    }
+  },
+  {
+    "slug": "upsert",
+    "title": "Upsert",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "insert on conflict"
+    ],
+    "definition": "A write that inserts a new row or updates an existing one when a key conflicts.",
+    "implementation": "Guard against late events overwriting newer versions. Deduplicate a batch before updating a key twice.",
+    "sql": "CREATE TABLE prices (id int PRIMARY KEY, rev int, price numeric);\nINSERT INTO prices VALUES (1,1,7);\nINSERT INTO prices VALUES (1,2,9) ON CONFLICT(id) DO UPDATE SET rev=excluded.rev, price=excluded.price WHERE excluded.rev>prices.rev RETURNING *;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "idempotency",
+      "incremental-replication"
+    ],
+    "source": {
+      "title": "PostgreSQL · INSERT",
+      "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+    }
+  },
+  {
+    "slug": "watermark",
+    "title": "Watermark",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [],
+    "definition": "A progress marker expressing how far a stream processor expects event time to have advanced.",
+    "implementation": "Define a late-arrival policy. Idle partitions can hold back progress across a stream.",
+    "documentedUse": "Apache Beam uses watermarks to estimate event-time progress. A pipeline can emit a window result and later refine it as delayed records arrive.",
+    "illustration": "A watermark of noon lets the system close a morning window. A late 11:58 record goes to a correction path.",
+    "related": [
+      "late-data",
+      "data-freshness"
+    ],
+    "source": {
+      "title": "Apache Beam · Watermarks and late data",
+      "url": "https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data"
+    }
+  },
+  {
+    "slug": "late-data",
+    "title": "Late Data",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [],
+    "definition": "Events that arrive after the processing boundary for their event time.",
+    "implementation": "Retain enough history to correct affected windows. Publish revisions with stable keys.",
+    "illustration": "A mobile purchase syncs a day later. Update yesterday’s sales totals and refresh dependent reports.",
+    "related": [
+      "watermark",
+      "backfill"
+    ],
+    "source": {
+      "title": "Apache Beam · Watermarks and late data",
+      "url": "https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data"
+    }
+  },
+  {
+    "slug": "backpressure",
+    "title": "Backpressure",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [],
+    "definition": "A signal to slow producers when consumers cannot keep up.",
+    "implementation": "Bound the queue and monitor the age of its oldest item. Avoid retry loops that amplify overload.",
+    "illustration": "At 8,000 arrivals and 6,000 completions per second, the backlog grows by 2,000 every second until the rate changes.",
+    "related": [
+      "queue-time",
+      "result-streaming"
+    ],
+    "source": {
+      "title": "Apache Flink · Back pressure",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/monitoring/back_pressure/"
+    }
+  },
+  {
+    "slug": "backfill",
+    "title": "Backfill",
+    "type": "term",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [],
+    "definition": "A load that populates missing historical records or recomputes them under changed logic.",
+    "implementation": "Process bounded ranges, checkpoint after commit and monitor replica lag during the run.",
+    "documentedUse": "Apache Airflow supports creating runs for earlier intervals of a time-based DAG, with controls for reprocessing and concurrency.",
+    "illustration": "Recompute tax totals for January in daily batches. Compare each day with the source ledger before advancing.",
+    "related": [
+      "idempotency",
+      "online-schema-migration"
+    ],
+    "source": {
+      "title": "Apache Airflow · Backfill",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html"
+    }
+  },
+  {
+    "slug": "columnar-storage",
+    "title": "Columnar Storage",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [
+      "column store",
+      "columnar scan"
+    ],
+    "definition": "A layout that stores values from the same column together for efficient analytical scans.",
+    "implementation": "Project only the required fields. Narrow scans and similar adjacent values favor compression.",
+    "documentedUse": "Google’s Dremel combined columnar storage of nested records with a tree of workers to aggregate data across trillion-row tables. Its paper reports results for that architecture and workload.",
+    "illustration": "A report needs two of 80 Parquet columns. A projection-aware reader can skip the other 78 column chunks.",
+    "related": [
+      "dictionary-encoding",
+      "partition-pruning"
+    ],
+    "source": {
+      "title": "Google Research · Dremel at web scale",
+      "url": "https://research.google/pubs/dremel-interactive-analysis-of-web-scale-datasets-2/"
+    }
+  },
+  {
+    "slug": "dictionary-encoding",
+    "title": "Dictionary Encoding",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [
+      "dictionary compression"
+    ],
+    "definition": "Replacing repeated values with small integer codes and a lookup dictionary.",
+    "implementation": "Estimate distinct values per block. A large dictionary of unique strings can exceed the original size.",
+    "illustration": "Map open and closed to 0 and 1, then pack repeated status values into bits.",
+    "related": [
+      "columnar-storage",
+      "row-group"
+    ],
+    "source": {
+      "title": "Apache Parquet · Encodings",
+      "url": "https://parquet.apache.org/docs/file-format/data-pages/encodings/"
+    }
+  },
+  {
+    "slug": "row-group",
+    "title": "Row Group",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "A horizontal partition of a Parquet file with a separate column chunk for each field.",
+    "implementation": "Balance sequential reads against the ability to skip groups. Sorting by frequent filters can improve statistics.",
+    "illustration": "A group spans March 1–8. File statistics let an April query skip the entire group.",
+    "related": [
+      "columnar-storage",
+      "partition-pruning"
+    ],
+    "source": {
+      "title": "Apache Parquet · File format",
+      "url": "https://parquet.apache.org/docs/file-format/"
+    }
+  },
+  {
+    "slug": "partition-pruning",
+    "title": "Partition Pruning",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "Skipping data partitions whose bounds cannot satisfy a query predicate.",
+    "implementation": "Use predicates compatible with the partition key and check the plan for excluded partitions.",
+    "documentedUse": "PostgreSQL supports partition pruning during planning and execution, including when a bound becomes known only at execution time.",
+    "illustration": "A February query over monthly partitions uses a half-open date range from February 1 to March 1.",
+    "related": [
+      "partitioning",
+      "predicate-pushdown"
+    ],
+    "source": {
+      "title": "PostgreSQL · Table partitioning",
+      "url": "https://www.postgresql.org/docs/current/ddl-partitioning.html"
+    }
+  },
+  {
+    "slug": "lsm-tree",
+    "title": "LSM Tree",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [
+      "log structured merge tree",
+      "LSM-tree"
+    ],
+    "definition": "A log-structured merge tree buffers writes in memory and flushes them into sorted runs.",
+    "implementation": "Background merges reclaim obsolete versions. Monitor compaction debt and read amplification.",
+    "illustration": "A key may have several versions across runs. Readers use visible sequence numbers to choose the right one.",
+    "related": [
+      "compaction",
+      "bloom-filter"
+    ],
+    "source": {
+      "title": "RocksDB · Tuning guide",
+      "url": "https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide"
+    }
+  },
+  {
+    "slug": "compaction",
+    "title": "Compaction",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "Rewriting stored segments to consolidate data, reclaim space, or improve read locality.",
+    "implementation": "Reserve temporary disk space. Drop deletion markers only when older values cannot reappear.",
+    "illustration": "Merge several sorted runs while retaining versions required by active snapshots.",
+    "related": [
+      "lsm-tree",
+      "write-amplification"
+    ],
+    "source": {
+      "title": "RocksDB · Tuning guide",
+      "url": "https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide"
+    }
+  },
+  {
+    "slug": "bloom-filter",
+    "title": "Bloom Filter",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "A compact probabilistic membership test that can rule out absent keys.",
+    "implementation": "A standard correctly maintained filter can return false positives. Confirm positives in the underlying records.",
+    "illustration": "A negative check skips a disk read. A positive check sends the lookup to the sorted file.",
+    "related": [
+      "lsm-tree",
+      "hash-index"
+    ],
+    "source": {
+      "title": "RocksDB · Bloom filters",
+      "url": "https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter"
+    }
+  },
+  {
+    "slug": "buffer-pool",
+    "title": "Buffer Pool",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "A memory region that holds frequently accessed database pages.",
+    "implementation": "Measure physical reads alongside hit rate. A high overall hit rate can hide costly misses for a single query.",
+    "illustration": "The first lookup loads an index page into memory. Nearby lookups can reuse it without another disk read.",
+    "related": [
+      "result-cache",
+      "tail-latency"
+    ],
+    "source": {
+      "title": "PostgreSQL · Memory resources",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-resource.html"
+    }
+  },
+  {
+    "slug": "result-cache",
+    "title": "Result Cache",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "A store of previous query results for serving repeated requests quickly.",
+    "implementation": "Include user permissions, parameters and dataset versions in the key. Define invalidation on policy or data changes.",
+    "illustration": "Keep a dashboard result for 30 seconds per tenant. A role change invalidates affected entries immediately.",
+    "related": [
+      "materialized-view",
+      "cache-stampede",
+      "row-level-security"
+    ],
+    "source": {
+      "title": "BigQuery · Using cached query results",
+      "url": "https://cloud.google.com/bigquery/docs/cached-results"
+    }
+  },
+  {
+    "slug": "cache-stampede",
+    "title": "Cache Stampede",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "A surge of concurrent recomputations when a widely used cache entry expires.",
+    "implementation": "Coalesce simultaneous misses per key and stagger expiry. Serve stale data only within an explicit freshness budget.",
+    "documentedUse": "Cloudflare describes collapsing concurrent requests behind a cache lock to keep an expired object from generating many simultaneous origin fetches.",
+    "illustration": "One request refreshes a popular report while the other 99 requests wait for that result.",
+    "related": [
+      "result-cache",
+      "queue-time"
+    ],
+    "source": {
+      "title": "Cloudflare · Cache revalidation at scale",
+      "url": "https://blog.cloudflare.com/sometimes-i-cache/"
+    }
+  },
+  {
+    "slug": "rollup",
+    "title": "Rollup",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "A stored aggregation at a coarser level of detail for faster queries.",
+    "implementation": "Keep mergeable components. Combine sums and counts to calculate a weighted overall mean.",
+    "sql": "WITH daily(s,n) AS (VALUES (100,10),(60,2)) SELECT sum(s)::numeric/sum(n) AS overall_mean FROM daily;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "grain",
+      "materialized-view"
+    ],
+    "source": {
+      "title": "Apache Druid · Data rollup",
+      "url": "https://druid.apache.org/docs/latest/ingestion/rollup/"
+    }
+  },
+  {
+    "slug": "sharding",
+    "title": "Sharding",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [
+      "horizontal scaling",
+      "scale out"
+    ],
+    "definition": "Splitting a dataset across multiple database nodes to distribute storage and workload.",
+    "implementation": "Choose a routing key that spreads traffic while keeping common transactions on one node.",
+    "illustration": "Route tenants to shards by a stable mapping. A tenant lookup hits one shard, while a global report must combine results from all shards.",
+    "related": [
+      "partitioning",
+      "consistent-hashing",
+      "data-skew",
+      "rebalance-shards"
+    ],
+    "source": {
+      "title": "MongoDB · Sharding",
+      "url": "https://www.mongodb.com/docs/manual/sharding/"
+    }
+  },
+  {
+    "slug": "partitioning",
+    "title": "Partitioning",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [],
+    "definition": "Dividing a logical table into smaller physical pieces by range, list, or hash.",
+    "implementation": "Choose boundaries that align with filters and retention rules. Multiple partitions can reside on a single server.",
+    "sql": "CREATE TABLE events (day date) PARTITION BY RANGE(day);\nCREATE TABLE jan PARTITION OF events FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');\nINSERT INTO events VALUES ('2026-01-15');\nSELECT tableoid::regclass AS target, day FROM events;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "partition-pruning",
+      "sharding"
+    ],
+    "source": {
+      "title": "PostgreSQL · Table partitioning",
+      "url": "https://www.postgresql.org/docs/current/ddl-partitioning.html"
+    }
+  },
+  {
+    "slug": "consistent-hashing",
+    "title": "Consistent Hashing",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [
+      "hash ring"
+    ],
+    "definition": "A placement scheme that limits how many keys move when nodes join or leave.",
+    "implementation": "Virtual nodes improve balance. Plan transfer, replica placement and failure recovery separately.",
+    "documentedUse": "Amazon’s Dynamo distributed keys over a ring and used virtual nodes to move a share of the data as capacity changed.",
+    "illustration": "Place nodes at positions 20, 60 and 90 on a ring. Key 44 belongs to 60 until node 50 joins and takes that interval.",
+    "related": [
+      "sharding",
+      "rebalance-shards"
+    ],
+    "source": {
+      "title": "Amazon Science · Dynamo key-value store",
+      "url": "https://www.amazon.science/publications/dynamo-amazons-highly-available-key-value-store"
+    }
+  },
+  {
+    "slug": "data-skew",
+    "title": "Data Skew",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [
+      "hot key",
+      "hot partition"
+    ],
+    "definition": "Uneven distribution of data or requests across parallel workers.",
+    "implementation": "Measure the busiest worker, sizes of individual keys and task completion times. A single hot key may dominate the job.",
+    "illustration": "A tenant owns 60% of all rows. Hashing only by tenant leaves one worker with at least 60% of the scan.",
+    "related": [
+      "sharding",
+      "shuffle"
+    ],
+    "source": {
+      "title": "Amazon Redshift · Distribution styles",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/t_Distributing_data.html"
+    }
+  },
+  {
+    "slug": "data-locality",
+    "title": "Data Locality",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [],
+    "definition": "Placing computation near the data it needs, or keeping related records together.",
+    "implementation": "Co-locate frequently joined tables on the same distribution key when skew permits.",
+    "illustration": "Orders and payments are both partitioned by customer. Their join can execute locally on each worker.",
+    "related": [
+      "shuffle",
+      "sharding"
+    ],
+    "source": {
+      "title": "Amazon Redshift · Distribution styles",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/t_Distributing_data.html"
+    }
+  },
+  {
+    "slug": "shuffle",
+    "title": "Shuffle",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [],
+    "definition": "A redistribution of records between workers, often by a grouping or join key.",
+    "implementation": "Filter and aggregate locally before sending partial results. Inspect exchanged bytes and spill volume.",
+    "illustration": "Each worker sends a subtotal per store to the worker responsible for that store, reducing network volume.",
+    "related": [
+      "data-locality",
+      "data-skew"
+    ],
+    "source": {
+      "title": "Amazon Redshift · Distribution styles",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/t_Distributing_data.html"
+    }
+  },
+  {
+    "slug": "read-replica",
+    "title": "Read Replica",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [
+      "secondary replica"
+    ],
+    "definition": "A secondary copy that serves read queries and offloads the primary.",
+    "implementation": "Route operations requiring immediate visibility to a sufficiently current node. Monitor replay position.",
+    "illustration": "Serve catalog browsing from replicas, then send the first read after a price update to the primary.",
+    "related": [
+      "replication-lag",
+      "eventual-consistency"
+    ],
+    "source": {
+      "title": "PostgreSQL · Log shipping and standby servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    }
+  },
+  {
+    "slug": "replication-lag",
+    "title": "Replication Lag",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [
+      "replica lag"
+    ],
+    "definition": "The gap between a source commit and its visibility on a replica.",
+    "implementation": "Measure both time and position when possible. Time since the last replay can mislead during quiet periods.",
+    "illustration": "A replica receiving 18 MB/s and replaying 15 MB/s accumulates another 3 MB of backlog every second.",
+    "related": [
+      "read-replica",
+      "write-ahead-log"
+    ],
+    "source": {
+      "title": "PostgreSQL · Log shipping and standby servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    }
+  },
+  {
+    "slug": "quorum",
+    "title": "Quorum",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [],
+    "definition": "A required set or count of participants for a distributed operation to proceed.",
+    "implementation": "Overlapping read and write sets help expose recent writes. Correctness also depends on version ordering and the replication protocol.",
+    "illustration": "With three replicas, any pair intersects every other pair. A majority of two can still respond after one failure.",
+    "related": [
+      "eventual-consistency",
+      "failover"
+    ],
+    "source": {
+      "title": "Amazon Science · Dynamo key-value store",
+      "url": "https://www.amazon.science/publications/dynamo-amazons-highly-available-key-value-store"
+    }
+  },
+  {
+    "slug": "eventual-consistency",
+    "title": "Eventual Consistency",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [],
+    "definition": "A guarantee that replicas converge if updates stop and propagation completes.",
+    "implementation": "Define conflict resolution and acceptable staleness. Convergence alone provides no fixed time bound.",
+    "documentedUse": "Amazon’s Dynamo accepted concurrent versions during failures and allowed application-level reconciliation, including merging shopping cart updates.",
+    "illustration": "Two regions briefly show different profile photos. Once updates drain, both resolve to the same version.",
+    "related": [
+      "read-replica",
+      "quorum"
+    ],
+    "source": {
+      "title": "Amazon Science · Dynamo key-value store",
+      "url": "https://www.amazon.science/publications/dynamo-amazons-highly-available-key-value-store"
+    }
+  },
+  {
+    "slug": "acid",
+    "title": "ACID",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [
+      "atomicity consistency isolation durability"
+    ],
+    "definition": "Atomicity, consistency, isolation, and durability describe core transaction guarantees.",
+    "implementation": "Choose an isolation level that protects business invariants. Consistency depends on correct constraints and transaction logic.",
+    "illustration": "A transfer debits and credits together. On failure before commit, neither change becomes permanent.",
+    "related": [
+      "isolation-level",
+      "write-ahead-log"
+    ],
+    "source": {
+      "title": "PostgreSQL · Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  },
+  {
+    "slug": "mvcc",
+    "title": "MVCC",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [
+      "multi version concurrency control",
+      "multiversion concurrency control"
+    ],
+    "definition": "Multiversion concurrency control lets readers see consistent snapshots while other transactions write new versions.",
+    "implementation": "Long-lived snapshots delay version cleanup. Snapshot scope depends on the isolation level.",
+    "illustration": "A report keeps reading yesterday’s price from its snapshot while another session commits today’s price.",
+    "related": [
+      "vacuum",
+      "isolation-level"
+    ],
+    "source": {
+      "title": "PostgreSQL · Concurrency control",
+      "url": "https://www.postgresql.org/docs/current/mvcc-intro.html"
+    }
+  },
+  {
+    "slug": "isolation-level",
+    "title": "Isolation Level",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [],
+    "definition": "A transaction setting that controls which effects of concurrent work can become visible.",
+    "implementation": "In PostgreSQL READ COMMITTED, each statement takes a fresh snapshot. REPEATABLE READ keeps a stable snapshot for ordinary reads.",
+    "illustration": "Two counts in one READ COMMITTED transaction can differ when another session inserts and commits a row between them.",
+    "related": [
+      "serializability",
+      "mvcc"
+    ],
+    "source": {
+      "title": "PostgreSQL · Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    }
+  },
+  {
+    "slug": "serializability",
+    "title": "Serializability",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [],
+    "definition": "A guarantee that committed transactions have the same effect as some serial execution.",
+    "implementation": "Retry the entire transaction on serialization failure. Defer irreversible external effects until success.",
+    "illustration": "Two doctors each try to leave the last shift to the other. A serializable check of staffing can prevent both from committing.",
+    "related": [
+      "isolation-level",
+      "write-skew"
+    ],
+    "source": {
+      "title": "PostgreSQL · Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    }
+  },
+  {
+    "slug": "write-skew",
+    "title": "Write Skew",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [
+      "snapshot isolation anomaly"
+    ],
+    "definition": "An anomaly where transactions read overlapping state and update different rows, violating a shared rule.",
+    "implementation": "Protect the whole invariant with serializable execution or a shared lock that every writer takes.",
+    "illustration": "Two requests both see space for one more booking and insert different reservations, exceeding capacity.",
+    "related": [
+      "serializability",
+      "row-lock"
+    ],
+    "source": {
+      "title": "PostgreSQL · Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    }
+  },
+  {
+    "slug": "row-lock",
+    "title": "Row Lock",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [],
+    "definition": "A mechanism that restricts conflicting operations on selected rows until a transaction releases them.",
+    "implementation": "Keep lock duration short. Ordinary MVCC reads can continue through most row locks.",
+    "sql": "CREATE TABLE jobs (id int PRIMARY KEY);\nINSERT INTO jobs VALUES (5),(8);\nSELECT * FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "deadlock",
+      "mvcc"
+    ],
+    "source": {
+      "title": "PostgreSQL · Explicit locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  },
+  {
+    "slug": "deadlock",
+    "title": "Deadlock",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [],
+    "definition": "A cycle of transactions that each wait for a resource held by another.",
+    "implementation": "Acquire locks in a consistent order and retry the aborted transaction with bounded backoff.",
+    "illustration": "Transaction A holds row 1 and requests row 2. B holds row 2 and requests row 1. One must release its locks.",
+    "related": [
+      "row-lock",
+      "serializability"
+    ],
+    "source": {
+      "title": "PostgreSQL · Explicit locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  },
+  {
+    "slug": "optimistic-concurrency-control",
+    "title": "Optimistic Concurrency Control",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [
+      "OCC",
+      "version check"
+    ],
+    "definition": "Detecting conflicting updates by checking whether a version changed since the read.",
+    "implementation": "Treat zero updated rows as a possible conflict or missing record. Re-read before deciding to retry.",
+    "sql": "CREATE TABLE inventory (qty int, rev int);\nINSERT INTO inventory VALUES (7,2);\nUPDATE inventory SET qty=qty-1, rev=rev+1 WHERE rev=2 AND qty>0 RETURNING *;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "row-lock",
+      "upsert"
+    ],
+    "source": {
+      "title": "PostgreSQL · Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    }
+  },
+  {
+    "slug": "write-ahead-log",
+    "title": "Write-Ahead Log",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [
+      "WAL"
+    ],
+    "definition": "A record of changes written to stable storage before corresponding dirty data pages are persisted.",
+    "implementation": "With durable synchronous commit, log flush latency affects commit time. Archive the log for point-in-time recovery.",
+    "illustration": "After a crash, the engine can redo logged changes whose table pages were still in memory.",
+    "related": [
+      "checkpoint",
+      "point-in-time-recovery"
+    ],
+    "source": {
+      "title": "PostgreSQL · WAL configuration",
+      "url": "https://www.postgresql.org/docs/current/wal-configuration.html"
+    }
+  },
+  {
+    "slug": "checkpoint",
+    "title": "Checkpoint",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [],
+    "definition": "A recovery milestone that bounds how far back log replay must start after a crash.",
+    "implementation": "Space checkpoints to balance recovery time, background writes and log volume.",
+    "illustration": "After flushing required dirty pages and recording a checkpoint, recovery can start from its redo position.",
+    "related": [
+      "write-ahead-log",
+      "buffer-pool"
+    ],
+    "source": {
+      "title": "PostgreSQL · WAL configuration",
+      "url": "https://www.postgresql.org/docs/current/wal-configuration.html"
+    }
+  },
+  {
+    "slug": "grain",
+    "title": "Grain",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "The business event or level of detail represented by one fact row.",
+    "implementation": "State the grain before defining measures. Aggregating after a one-to-many join may double-count facts.",
+    "illustration": "An order worth $60 has three line items. Summing a repeated order total over those lines incorrectly reports $180.",
+    "related": [
+      "star-schema",
+      "join",
+      "rollup"
+    ],
+    "source": {
+      "title": "Kimball Group · Dimensional modeling",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/"
+    }
+  },
+  {
+    "slug": "star-schema",
+    "title": "Star Schema",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "dimensional modeling"
+    ],
+    "definition": "A dimensional model with a central fact table linked to descriptive dimensions.",
+    "implementation": "Store measures at a consistent grain. Maintain stable dimension keys across reporting periods.",
+    "illustration": "For retail reporting, each receipt line references date, product and store dimensions and records units and net revenue.",
+    "related": [
+      "grain",
+      "slowly-changing-dimension"
+    ],
+    "source": {
+      "title": "Kimball Group · Dimensional modeling",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/"
+    }
+  },
+  {
+    "slug": "slowly-changing-dimension",
+    "title": "Slowly Changing Dimension",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "SCD",
+      "type 2 dimension"
+    ],
+    "definition": "A method for handling changes to descriptive attributes over time.",
+    "implementation": "Type 1 overwrites old values. Type 2 adds a version with a new surrogate key and validity interval.",
+    "illustration": "A customer moves in June. A Type 2 dimension lets a May invoice keep the former region for historical revenue reporting.",
+    "related": [
+      "star-schema",
+      "as-of-join",
+      "surrogate-key"
+    ],
+    "source": {
+      "title": "Kimball Group · Dimensional modeling",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/"
+    }
+  },
+  {
+    "slug": "as-of-join",
+    "title": "As-Of Join",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "ASOF JOIN"
+    ],
+    "definition": "A join matching each event to the nearest qualifying record in an ordered sequence.",
+    "implementation": "Match by entity before ordering by time. Define tie-breaking and a maximum age for stale observations.",
+    "documentedUse": "DuckDB documents joining financial events to corresponding prices using a time inequality and an instrument key.",
+    "sql": "WITH quotes(t,price) AS (VALUES (1,10),(4,12),(8,9)), trades(t) AS (VALUES (3),(6)) SELECT t,(SELECT price FROM quotes q WHERE q.t<=trades.t ORDER BY q.t DESC LIMIT 1) AS price FROM trades;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "slowly-changing-dimension",
+      "composite-index"
+    ],
+    "source": {
+      "title": "DuckDB · As-of joins",
+      "url": "https://duckdb.org/docs/stable/guides/sql_features/asof_join.html"
+    }
+  },
+  {
+    "slug": "random-sampling",
+    "title": "Random Sampling",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "Selecting a random subset of records to estimate properties of the population.",
+    "implementation": "Choose the sampling unit deliberately. Sampling pages can correlate observations when rows are physically clustered.",
+    "illustration": "Audit a random set of invoices rather than individual invoice lines so large invoices are not overrepresented.",
+    "related": [
+      "hyperloglog",
+      "percentile"
+    ],
+    "source": {
+      "title": "PostgreSQL · TABLESAMPLE",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html"
+    }
+  },
+  {
+    "slug": "hyperloglog",
+    "title": "HyperLogLog",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "HLL",
+      "approximate count distinct",
+      "cardinality estimation"
+    ],
+    "definition": "A probabilistic sketch for estimating distinct counts with bounded memory.",
+    "implementation": "Merge compatible sketches for overlapping populations. The classic relative standard error is approximately 1.04 divided by the square root of the register count.",
+    "documentedUse": "Redis implements PFADD and PFCOUNT for approximate unique counts. PFMERGE combines sets represented by compatible HyperLogLog sketches.",
+    "illustration": "Estimate unique visitors across daily partitions. Adding daily distinct counts would count repeat visitors more than once.",
+    "related": [
+      "random-sampling",
+      "rollup"
+    ],
+    "source": {
+      "title": "Redis · HyperLogLog",
+      "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/"
+    }
+  },
+  {
+    "slug": "cohort-analysis",
+    "title": "Cohort Analysis",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "Comparing groups that share a starting event over equal elapsed intervals.",
+    "implementation": "Align observation windows. Recent groups may have incomplete later periods.",
+    "illustration": "Compare 30-day return rates by signup month. Exclude users whose first 30 days are still in progress.",
+    "related": [
+      "window-function",
+      "grain"
+    ],
+    "source": {
+      "title": "Google Analytics · Cohort exploration",
+      "url": "https://support.google.com/analytics/answer/9670133"
+    }
+  },
+  {
+    "slug": "percentile",
+    "title": "Percentile",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "A cut point in an ordered distribution associated with a chosen fraction of observations.",
+    "implementation": "State the interpolation convention. A percentile of pooled events generally differs from the mean of batch percentiles.",
+    "illustration": "Compare median response time with p99 to reveal a small population of slow requests.",
+    "related": [
+      "percentile-cont",
+      "tail-latency"
+    ],
+    "source": {
+      "title": "PostgreSQL · Aggregate functions",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    }
+  },
+  {
+    "slug": "weighted-mean",
+    "title": "Weighted Mean",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "An average in which each observation contributes in proportion to its weight.",
+    "implementation": "When combining group means, weight by valid observation counts and guard against zero total weight.",
+    "sql": "WITH groups(avg_x,n) AS (VALUES (8,100),(20,5)) SELECT sum(avg_x*n)::numeric/nullif(sum(n),0) AS weighted_mean FROM groups;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "rollup",
+      "nullif"
+    ],
+    "source": {
+      "title": "NumPy · Weighted averages",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.average.html"
+    }
+  },
+  {
+    "slug": "correlation",
+    "title": "Correlation",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "A measure of association between variables. Pearson correlation measures linear association.",
+    "implementation": "Check scatter, outliers, missing pairs and confounders. A high correlation alone cannot establish cause.",
+    "illustration": "Compare queue depth and response time across the same one-minute intervals. Inspect load before attributing delays to queueing.",
+    "related": [
+      "corr",
+      "queue-time"
+    ],
+    "source": {
+      "title": "PostgreSQL · Aggregate functions",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    }
+  },
+  {
+    "slug": "property-graph",
+    "title": "Property Graph",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "graph database",
+      "social graph"
+    ],
+    "definition": "A representation of entities as nodes and relationships as edges with associated attributes.",
+    "implementation": "Give each edge a direction and meaning. Preserve timestamps and evidence when links change over time.",
+    "documentedUse": "Facebook built TAO to serve its social graph. Object and association lookups let applications retrieve relationships such as the comments on a particular post.",
+    "illustration": "An account sends money to another account. The directed transfer edge records amount, timestamp and transaction ID.",
+    "related": [
+      "recursive-query",
+      "connected-component"
+    ],
+    "source": {
+      "title": "Meta · TAO and the social graph",
+      "url": "https://engineering.fb.com/2013/06/25/core-infra/tao-the-power-of-the-graph/"
+    }
+  },
+  {
+    "slug": "recursive-query",
+    "title": "Recursive Query",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "recursive CTE",
+      "hierarchy traversal"
+    ],
+    "definition": "A query that repeatedly applies a step to a growing result, often to traverse a hierarchy.",
+    "implementation": "Define anchor rows, a termination condition and a strategy for cycles. Track visited IDs when paths may repeat.",
+    "sql": "WITH RECURSIVE tree(id,parent) AS (VALUES (1,NULL::int),(2,1),(3,2)), walk(id) AS (SELECT id FROM tree WHERE parent IS NULL UNION SELECT t.id FROM tree t JOIN walk w ON t.parent=w.id) SELECT * FROM walk ORDER BY id;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "cycle-detection",
+      "common-table-expression",
+      "property-graph"
+    ],
+    "source": {
+      "title": "PostgreSQL · Recursive queries",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html"
+    }
+  },
+  {
+    "slug": "cycle-detection",
+    "title": "Cycle Detection",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [],
+    "definition": "Finding a path that returns to a previously visited node along that path.",
+    "implementation": "For directed dependency graphs, distinguish nodes on the active path from completed branches.",
+    "illustration": "A depends on B, B depends on C, and C depends on A. Block publication of the build order until the cycle is resolved.",
+    "related": [
+      "directed-acyclic-graph",
+      "recursive-query"
+    ],
+    "source": {
+      "title": "PostgreSQL · Recursive queries",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html"
+    }
+  },
+  {
+    "slug": "directed-acyclic-graph",
+    "title": "Directed Acyclic Graph",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "DAG",
+      "dependency graph"
+    ],
+    "definition": "A directed network with no path that loops back to its starting node.",
+    "implementation": "Use topological order for prerequisite scheduling. Independent branches can execute concurrently.",
+    "illustration": "The sales dashboard waits for orders and returns. Either upstream table can refresh first.",
+    "related": [
+      "cycle-detection",
+      "data-lineage"
+    ],
+    "source": {
+      "title": "Apache Airflow · DAGs",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+    }
+  },
+  {
+    "slug": "shortest-path",
+    "title": "Shortest Path",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "Dijkstra",
+      "breadth first search",
+      "BFS"
+    ],
+    "definition": "A path minimizing the number of hops or total edge cost between two nodes.",
+    "implementation": "Breadth-first search handles equal hop costs. Dijkstra’s algorithm requires nonnegative edge weights.",
+    "illustration": "A 12-minute direct route loses to two connected segments taking 4 and 5 minutes. The latter minimizes travel time.",
+    "related": [
+      "property-graph",
+      "spatial-index"
+    ],
+    "source": {
+      "title": "Neo4j · Dijkstra’s shortest path",
+      "url": "https://neo4j.com/docs/graph-data-science/current/algorithms/dijkstra-source-target/"
+    }
+  },
+  {
+    "slug": "connected-component",
+    "title": "Connected Component",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "weakly connected components",
+      "WCC"
+    ],
+    "definition": "A maximal set of vertices connected by paths in an undirected graph.",
+    "implementation": "Weak components ignore direction. A single incorrect bridge can merge two otherwise unrelated groups.",
+    "illustration": "Group accounts linked by a shared payment instrument for investigation. Shared infrastructure alone does not establish fraud.",
+    "related": [
+      "property-graph",
+      "entity-resolution"
+    ],
+    "source": {
+      "title": "Neo4j · Connected components",
+      "url": "https://neo4j.com/docs/graph-data-science/current/algorithms/wcc/"
+    }
+  },
+  {
+    "slug": "pagerank",
+    "title": "PageRank",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [],
+    "definition": "A ranking algorithm that distributes importance through outgoing links with a probability of jumping elsewhere.",
+    "implementation": "Choose the graph boundary carefully. Heavy linking from a template can bias rankings.",
+    "illustration": "Rank reference pages using incoming citations. A citation from a well-connected paper can carry more weight than one from an isolated paper.",
+    "related": [
+      "property-graph",
+      "hybrid-search"
+    ],
+    "source": {
+      "title": "Neo4j · PageRank",
+      "url": "https://neo4j.com/docs/graph-data-science/current/algorithms/page-rank/"
+    }
+  },
+  {
+    "slug": "entity-resolution",
+    "title": "Entity Resolution",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "record linkage",
+      "deduplication",
+      "identity matching",
+      "entity matching"
+    ],
+    "definition": "Identifying records from different sources that refer to the same real-world entity.",
+    "implementation": "Measure false merges and missed matches on labeled examples. Keep ambiguous cases separate for review.",
+    "documentedUse": "The UK Ministry of Justice developed Splink to link records that describe the same entity without a shared unique identifier. Its public guide uses probabilistic comparisons to account for imperfect data.",
+    "illustration": "Link a court record and a case management record despite differences in name formatting, using independent evidence and a review threshold.",
+    "related": [
+      "blocking",
+      "crosswalk-table",
+      "link-records-across-sources"
+    ],
+    "source": {
+      "title": "UK Ministry of Justice · Linking records with Splink",
+      "url": "https://dataingovernment.blog.gov.uk/2022/09/23/splink-fast-accurate-and-scalable-record-linkage/"
+    }
+  },
+  {
+    "slug": "blocking",
+    "title": "Blocking",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [],
+    "definition": "Restricting record comparisons to plausible candidate pairs before detailed matching.",
+    "implementation": "Combine multiple blocking rules to recover matches missed by a single field. Measure candidate recall on known matches.",
+    "illustration": "Ten thousand records yield 49,995,000 unordered pairs. Comparing within 100 equal groups of 100 reduces that to 495,000 pairs.",
+    "related": [
+      "entity-resolution",
+      "recall",
+      "fuzzy-matching"
+    ],
+    "source": {
+      "title": "UK Ministry of Justice · Linking records with Splink",
+      "url": "https://dataingovernment.blog.gov.uk/2022/09/23/splink-fast-accurate-and-scalable-record-linkage/"
+    }
+  },
+  {
+    "slug": "crosswalk-table",
+    "title": "Crosswalk Table",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "cross referencing",
+      "crossreference",
+      "crossreferencing",
+      "cross reference",
+      "canonical ID",
+      "identifier mapping"
+    ],
+    "definition": "A mapping between the identifiers or codes used by different systems.",
+    "implementation": "Store source namespace, canonical ID, effective dates and match provenance. Enforce the intended mapping cardinality.",
+    "illustration": "CRM account 14 and billing customer 702 both map to canonical account 901. Source IDs remain available for audit.",
+    "related": [
+      "entity-resolution",
+      "surrogate-key",
+      "data-lineage"
+    ],
+    "source": {
+      "title": "UK Ministry of Justice · Linking records with Splink",
+      "url": "https://dataingovernment.blog.gov.uk/2022/09/23/splink-fast-accurate-and-scalable-record-linkage/"
+    }
+  },
+  {
+    "slug": "fuzzy-matching",
+    "title": "Fuzzy Matching",
+    "type": "term",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "edit distance",
+      "approximate string matching"
+    ],
+    "definition": "Scoring similarity between values that may contain minor differences or errors.",
+    "implementation": "Calibrate the threshold against labeled pairs. Short strings and common names can produce misleading matches.",
+    "illustration": "A single insertion changes “Jon” to “John”. Use that edit distance as one feature alongside verified identifiers.",
+    "related": [
+      "blocking",
+      "link-records-across-sources"
+    ],
+    "source": {
+      "title": "UK Ministry of Justice · Linking records with Splink",
+      "url": "https://dataingovernment.blog.gov.uk/2022/09/23/splink-fast-accurate-and-scalable-record-linkage/"
+    }
+  },
+  {
+    "slug": "hybrid-search",
+    "title": "Hybrid Search",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [
+      "semantic and keyword search"
+    ],
+    "definition": "Combining lexical and semantic retrieval to find both exact and conceptually relevant results.",
+    "implementation": "Fuse ranked lists or calibrate scores on a validation set. Raw cosine and lexical scores use different scales.",
+    "documentedUse": "Azure AI Search uses reciprocal rank fusion to combine independently ranked lexical and vector matches.",
+    "illustration": "A support search needs an exact error code and a conceptual match for a paraphrased symptom. Combine both candidate lists and rerank.",
+    "related": [
+      "full-text-search",
+      "vector-search",
+      "reciprocal-rank-fusion"
+    ],
+    "source": {
+      "title": "Microsoft · Hybrid search ranking",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking"
+    }
+  },
+  {
+    "slug": "reciprocal-rank-fusion",
+    "title": "Reciprocal Rank Fusion",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [
+      "RRF"
+    ],
+    "definition": "Combining search results by summing reciprocal rank contributions across lists.",
+    "implementation": "For each list containing a document, add 1 divided by the sum of a positive offset and the rank. Tune the offset on known queries.",
+    "documentedUse": "Azure AI Search uses ranking position to fuse keyword and vector lists that have different score scales.",
+    "illustration": "With offset 60, a result ranked first and third scores 1/61 + 1/63, ahead of a result ranked first in only one list.",
+    "related": [
+      "hybrid-search",
+      "recall"
+    ],
+    "source": {
+      "title": "Microsoft · Hybrid search ranking",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking"
+    }
+  },
+  {
+    "slug": "recall",
+    "title": "Recall",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [
+      "recall at k",
+      "recall@k"
+    ],
+    "definition": "The fraction of all relevant records successfully retrieved.",
+    "implementation": "An exact baseline can measure approximate neighbor recall. For human relevance use labeled queries and document any gaps in judgments.",
+    "illustration": "If a query retrieves 16 of 20 known relevant records, recall is 80%, regardless of how many irrelevant records also appear.",
+    "related": [
+      "search-precision",
+      "hnsw",
+      "evaluate-search-quality"
+    ],
+    "source": {
+      "title": "scikit-learn · Precision and recall",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html"
+    }
+  },
+  {
+    "slug": "search-precision",
+    "title": "Search Precision",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [
+      "precision at k",
+      "precision@k"
+    ],
+    "definition": "The fraction of retrieved records that are relevant to the query.",
+    "implementation": "Compare precision at the same result depth. Report recall alongside precision when missing records are costly.",
+    "illustration": "Eight useful documents in a ten-result list give precision@10 of 0.8.",
+    "related": [
+      "recall",
+      "evaluate-search-quality"
+    ],
+    "source": {
+      "title": "scikit-learn · Precision and recall",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html"
+    }
+  },
+  {
+    "slug": "spatial-index",
+    "title": "Spatial Index",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [],
+    "definition": "An index that narrows geometric searches using spatial bounds or partitions.",
+    "implementation": "Check coordinate reference systems and distance units. Apply an exact geometric test after a bounding-box filter when needed.",
+    "illustration": "A delivery application filters candidate depots by bounding box and then checks which are within 5 km by geographic distance.",
+    "related": [
+      "shortest-path",
+      "b-tree-index"
+    ],
+    "source": {
+      "title": "PostGIS · Spatial indexing",
+      "url": "https://postgis.net/workshops/postgis-intro/indexing.html"
+    }
+  },
+  {
+    "slug": "result-streaming",
+    "title": "Result Streaming",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [
+      "server side cursor",
+      "stream results"
+    ],
+    "definition": "Delivering query rows in batches as they become available.",
+    "implementation": "Set a fetch size and close abandoned cursors. Blocking sorts or aggregations can still delay the first row.",
+    "illustration": "An export reads 5,000 rows per fetch and writes each batch before requesting the next, keeping client memory bounded.",
+    "related": [
+      "backpressure",
+      "keyset-pagination",
+      "query-cancellation"
+    ],
+    "source": {
+      "title": "PostgreSQL · FETCH",
+      "url": "https://www.postgresql.org/docs/current/sql-fetch.html"
+    }
+  },
+  {
+    "slug": "query-cancellation",
+    "title": "Query Cancellation",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [],
+    "definition": "Requesting that an active statement stop before it completes.",
+    "implementation": "Propagate cancellation from client to database. Check transaction state before reusing a connection after an error.",
+    "illustration": "A dashboard user changes a filter. The service cancels the obsolete query and discards late results by request ID.",
+    "related": [
+      "statement-timeout",
+      "connection-pool"
+    ],
+    "source": {
+      "title": "PostgreSQL · Canceling queries",
+      "url": "https://www.postgresql.org/docs/current/libpq-cancel.html"
+    }
+  },
+  {
+    "slug": "bm25",
+    "title": "BM25",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [],
+    "definition": "A lexical ranking function using term rarity, saturating term frequency, and document length normalization.",
+    "implementation": "Evaluate the analyzer and field weights on representative searches. Rare identifiers can dominate scores.",
+    "illustration": "A search for a repair code ranks a matching manual above a broad FAQ containing only frequently used words.",
+    "related": [
+      "full-text-search",
+      "hybrid-search"
+    ],
+    "source": {
+      "title": "Elasticsearch · BM25 similarity",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/index-settings/similarity"
+    }
+  },
+  {
+    "slug": "data-lake",
+    "title": "Data Lake",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "A repository of diverse data in native or open formats for reuse across workloads.",
+    "implementation": "Catalog schemas, partitions, owners and access rules. Keep validated datasets distinguishable from raw files.",
+    "illustration": "Store raw click logs and cleaned Parquet sessions in separate locations. Analysts query the sessions and investigators can reprocess raw events.",
+    "related": [
+      "data-warehouse",
+      "row-group"
+    ],
+    "source": {
+      "title": "AWS · Data lakes",
+      "url": "https://aws.amazon.com/what-is/data-lake/"
+    }
+  },
+  {
+    "slug": "data-warehouse",
+    "title": "Data Warehouse",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [
+      "OLAP",
+      "analytical database"
+    ],
+    "definition": "A curated analytical store that integrates historical data for reporting and analysis.",
+    "implementation": "Define shared dimensions, refresh schedules and measure semantics before combining sources.",
+    "illustration": "A retailer integrates store sales, web orders and returns so finance can reconcile daily net sales by channel.",
+    "related": [
+      "data-lake",
+      "star-schema"
+    ],
+    "source": {
+      "title": "AWS · Data warehousing",
+      "url": "https://aws.amazon.com/what-is/data-warehouse/"
+    }
+  },
+  {
+    "slug": "table-snapshot",
+    "title": "Table Snapshot",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [],
+    "definition": "A versioned view of a table at a specific commit, often described by metadata and file references.",
+    "implementation": "Retain files referenced by snapshots that readers still need. Expiration can remove the ability to reproduce older reads.",
+    "illustration": "An analyst pins a table version for a monthly report while ingestion publishes new files for the next period.",
+    "related": [
+      "data-lake",
+      "retention-policy"
+    ],
+    "source": {
+      "title": "Apache Iceberg · Snapshot expiration",
+      "url": "https://iceberg.apache.org/docs/latest/maintenance/"
+    }
+  },
+  {
+    "slug": "vacuum",
+    "title": "Vacuum",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [],
+    "definition": "PostgreSQL maintenance that reclaims space from row versions no longer visible to transactions.",
+    "implementation": "Regular VACUUM usually makes space reusable inside the table. Watch long transactions and transaction ID age.",
+    "illustration": "A frequently updated queue accumulates old versions. Check autovacuum activity and dead tuple estimates before changing thresholds.",
+    "related": [
+      "mvcc",
+      "planner-statistics"
+    ],
+    "source": {
+      "title": "PostgreSQL · Routine vacuuming",
+      "url": "https://www.postgresql.org/docs/current/routine-vacuuming.html"
+    }
+  },
+  {
+    "slug": "planner-statistics",
+    "title": "Planner Statistics",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "ANALYZE"
+    ],
+    "definition": "Summaries of distributions and distinct counts used to estimate query costs.",
+    "implementation": "Refresh statistics after large loads. Extended statistics can describe correlations that single-column summaries miss.",
+    "sql": "CREATE TABLE observations AS SELECT n%5 AS bucket FROM generate_series(1,1000) n;\nANALYZE observations;\nSELECT attname,n_distinct FROM pg_stats WHERE tablename='observations';",
+    "dialect": "PostgreSQL",
+    "related": [
+      "query-plan",
+      "selectivity"
+    ],
+    "source": {
+      "title": "PostgreSQL · Planner statistics",
+      "url": "https://www.postgresql.org/docs/current/planner-stats.html"
+    }
+  },
+  {
+    "slug": "tail-latency",
+    "title": "Tail Latency",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "p99",
+      "p95",
+      "response time"
+    ],
+    "definition": "The slower end of a response-time distribution, often reported as p95 or p99.",
+    "implementation": "Include waiting and transfer time in end-to-end measurements. Segment by workload and concurrency.",
+    "illustration": "A dashboard has a 90 ms median and a 4 s p99. Inspect slow traces for lock waits, skew or cold reads.",
+    "related": [
+      "percentile",
+      "queue-time",
+      "tune-a-slow-query"
+    ],
+    "source": {
+      "title": "Google SRE · Monitoring distributed systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  },
+  {
+    "slug": "queue-time",
+    "title": "Queue Time",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [],
+    "definition": "Time a request spends waiting for execution capacity.",
+    "implementation": "Trace admission, connection acquisition and query execution separately. Adding workers may overload a saturated database.",
+    "illustration": "A request spends 850 ms waiting for a connection and 50 ms running SQL. Optimizing the statement alone can save at most 50 ms.",
+    "related": [
+      "connection-pool",
+      "tail-latency"
+    ],
+    "source": {
+      "title": "Google SRE · Monitoring distributed systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  },
+  {
+    "slug": "connection-pool",
+    "title": "Connection Pool",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "connection pooling"
+    ],
+    "definition": "A bounded set of database connections reused across client requests.",
+    "implementation": "Budget for every application instance. Reset session state when sharing connections across users.",
+    "illustration": "Twenty service instances with pools of 15 can open 300 database connections. Reserve capacity for maintenance.",
+    "related": [
+      "queue-time",
+      "query-cancellation"
+    ],
+    "source": {
+      "title": "PgBouncer · Pool settings",
+      "url": "https://www.pgbouncer.org/config.html"
+    }
+  },
+  {
+    "slug": "statement-timeout",
+    "title": "Statement Timeout",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [],
+    "definition": "A limit on the elapsed time permitted for a database statement.",
+    "implementation": "Set workload-specific budgets and roll back failed transaction blocks. A client timeout alone may leave work running.",
+    "sql": "SET statement_timeout='2s';\nSHOW statement_timeout;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "query-cancellation",
+      "row-lock"
+    ],
+    "source": {
+      "title": "PostgreSQL · Client defaults",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-client.html"
+    }
+  },
+  {
+    "slug": "point-in-time-recovery",
+    "title": "Point-in-Time Recovery",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "PITR"
+    ],
+    "definition": "Restoring a backup and replaying archived changes up to a selected recovery target.",
+    "implementation": "Test the entire log chain in isolation. Record the target time zone and how transactions at the boundary are treated.",
+    "illustration": "Recover to just before a mistaken deletion, extract the missing records and reconcile them with later valid activity.",
+    "related": [
+      "write-ahead-log",
+      "restore-to-a-point-in-time"
+    ],
+    "source": {
+      "title": "PostgreSQL · Continuous archiving and recovery",
+      "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+    }
+  },
+  {
+    "slug": "failover",
+    "title": "Failover",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [],
+    "definition": "Transferring service to a standby after a primary becomes unavailable.",
+    "implementation": "Fence the former writer before promotion to avoid divergent writes. Check potential data loss from replication lag.",
+    "illustration": "A leader loses connectivity. The cluster isolates it, promotes a healthy standby and redirects clients to the new writer.",
+    "related": [
+      "replication-lag",
+      "quorum"
+    ],
+    "source": {
+      "title": "PostgreSQL · Log shipping and standby servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    }
+  },
+  {
+    "slug": "retention-policy",
+    "title": "Retention Policy",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [],
+    "definition": "Rules specifying how long records and their copies are kept before archival or deletion.",
+    "implementation": "Account for legal holds, backups, derived tables, caches and delayed deletion in versioned storage.",
+    "illustration": "A 90-day event policy expires old partitions after hold checks. Backup copies age out under a documented separate schedule.",
+    "related": [
+      "table-snapshot",
+      "data-lineage"
+    ],
+    "source": {
+      "title": "Apache Iceberg · Snapshot expiration",
+      "url": "https://iceberg.apache.org/docs/latest/maintenance/"
+    }
+  },
+  {
+    "slug": "row-level-security",
+    "title": "Row-Level Security",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "RLS",
+      "tenant isolation"
+    ],
+    "definition": "Database policies that filter which rows a role may read or modify.",
+    "implementation": "Test through the actual application role. PostgreSQL table owners normally bypass policies unless forced, and privileged roles may bypass them.",
+    "illustration": "A shared orders table restricts customers to their own tenant using a server-controlled identity. Test both reads and attempted writes.",
+    "related": [
+      "result-cache",
+      "data-contract"
+    ],
+    "source": {
+      "title": "PostgreSQL · Row security policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    }
+  },
+  {
+    "slug": "data-lineage",
+    "title": "Data Lineage",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "data provenance"
+    ],
+    "definition": "A record of where data came from and how transformations produced downstream outputs.",
+    "implementation": "Capture dataset versions, job runs and column mappings so a changed source can be traced to affected outputs.",
+    "illustration": "A currency field changes units. Trace downstream revenue models and dashboards before publishing the replacement.",
+    "related": [
+      "directed-acyclic-graph",
+      "data-contract"
+    ],
+    "source": {
+      "title": "OpenLineage · Object model",
+      "url": "https://openlineage.io/docs/spec/object-model/"
+    }
+  },
+  {
+    "slug": "data-contract",
+    "title": "Data Contract",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "schema validation"
+    ],
+    "definition": "An agreement between producers and consumers about schema, meaning and quality expectations.",
+    "implementation": "Validate constraints at the boundary and version incompatible changes. Name an owner for breaking changes.",
+    "illustration": "An order feed requires a unique event_id, a UTC timestamp and a nonnegative amount in cents. Reject a silent switch to dollars.",
+    "related": [
+      "staging-table",
+      "check-constraint",
+      "data-freshness"
+    ],
+    "source": {
+      "title": "dbt · Model contracts",
+      "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    }
+  },
+  {
+    "slug": "data-freshness",
+    "title": "Data Freshness",
+    "type": "term",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [],
+    "definition": "How recently a dataset reflects upstream activity.",
+    "implementation": "Distinguish source silence from ingestion failure using a heartbeat or an expected batch schedule.",
+    "illustration": "A pipeline finishes at 10:00 but its latest source snapshot is 06:00. At 10:15 the snapshot is four hours and fifteen minutes old.",
+    "related": [
+      "watermark",
+      "replication-lag"
+    ],
+    "source": {
+      "title": "dbt · Source freshness",
+      "url": "https://docs.getdbt.com/reference/resource-properties/freshness"
+    }
+  },
+  {
+    "slug": "coalesce",
+    "title": "COALESCE()",
+    "type": "function",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Returns the first non-null value from a list of expressions.",
+    "implementation": "Use it for display fallbacks. Treating a missing measurement as zero changes an average.",
+    "sql": "SELECT COALESCE(NULL, 'Warehouse 4', 'Unknown') AS location;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "nullif",
+      "check-constraint"
+    ],
+    "source": {
+      "title": "PostgreSQL · Conditional expressions",
+      "url": "https://www.postgresql.org/docs/current/functions-conditional.html"
+    }
+  },
+  {
+    "slug": "nullif",
+    "title": "NULLIF()",
+    "type": "function",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Returns null when two expressions are equal and the first value otherwise.",
+    "implementation": "Use a null denominator to distinguish undefined ratios from measured zero rates.",
+    "sql": "SELECT sales, visits, sales::numeric / NULLIF(visits,0) AS rate FROM (VALUES (3,10),(0,0)) AS t(sales,visits);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "coalesce",
+      "weighted-mean"
+    ],
+    "source": {
+      "title": "PostgreSQL · Conditional expressions",
+      "url": "https://www.postgresql.org/docs/current/functions-conditional.html"
+    }
+  },
+  {
+    "slug": "row-number",
+    "title": "ROW_NUMBER()",
+    "type": "function",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Assigns a sequential number to each row within an ordered partition.",
+    "implementation": "Specify a unique tie-breaker when choosing one record per business key.",
+    "sql": "WITH events(id,rev) AS (VALUES ('a',1),('a',2),('b',1)) SELECT *,row_number() OVER (PARTITION BY id ORDER BY rev DESC) AS position FROM events;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "rank",
+      "window-function"
+    ],
+    "source": {
+      "title": "PostgreSQL · Window functions",
+      "url": "https://www.postgresql.org/docs/current/functions-window.html"
+    }
+  },
+  {
+    "slug": "rank",
+    "title": "RANK()",
+    "type": "function",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Assigns equal ranks to peers and leaves gaps after ties.",
+    "implementation": "Use DENSE_RANK when the next distinct value must have a consecutive rank.",
+    "sql": "SELECT score,rank() OVER (ORDER BY score DESC) AS place FROM (VALUES (7),(9),(9),(5)) AS t(score);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "window-function",
+      "row-number"
+    ],
+    "source": {
+      "title": "PostgreSQL · Window functions",
+      "url": "https://www.postgresql.org/docs/current/functions-window.html"
+    }
+  },
+  {
+    "slug": "lag",
+    "title": "LAG()",
+    "type": "function",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Reads a preceding row’s value within an ordered window.",
+    "implementation": "The previous record may be several periods old. Check for gaps before interpreting the change.",
+    "sql": "SELECT day,qty,qty-lag(qty) OVER (ORDER BY day) AS delta FROM (VALUES (1,8),(2,12),(3,9)) AS t(day,qty);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "window-function",
+      "cohort-analysis"
+    ],
+    "source": {
+      "title": "PostgreSQL · Window functions",
+      "url": "https://www.postgresql.org/docs/current/functions-window.html"
+    }
+  },
+  {
+    "slug": "lead",
+    "title": "LEAD()",
+    "type": "function",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Reads a later row’s value without joining the table to itself.",
+    "implementation": "Use the next change as the exclusive end of the current interval. Handle the open last interval explicitly.",
+    "sql": "SELECT start_day,lead(start_day) OVER (ORDER BY start_day) AS end_before FROM (VALUES (1),(5),(11)) AS t(start_day);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "lag",
+      "slowly-changing-dimension"
+    ],
+    "source": {
+      "title": "PostgreSQL · Window functions",
+      "url": "https://www.postgresql.org/docs/current/functions-window.html"
+    }
+  },
+  {
+    "slug": "unnest",
+    "title": "UNNEST()",
+    "type": "function",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Expands an array into a set of rows.",
+    "implementation": "Use WITH ORDINALITY to preserve element positions. Empty arrays generate no rows.",
+    "sql": "SELECT tag,position FROM unnest(ARRAY['urgent','paid']) WITH ORDINALITY AS t(tag,position);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "first-normal-form-1nf",
+      "inverted-index"
+    ],
+    "source": {
+      "title": "PostgreSQL · Array functions",
+      "url": "https://www.postgresql.org/docs/current/functions-array.html"
+    }
+  },
+  {
+    "slug": "string-agg",
+    "title": "STRING_AGG()",
+    "type": "function",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [],
+    "definition": "Combines non-null strings into one delimited value.",
+    "implementation": "Put the ordering inside the aggregate to make the output reproducible.",
+    "sql": "SELECT string_agg(name, ', ' ORDER BY name) AS labels FROM (VALUES ('red'),('blue'),(NULL)) AS t(name);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "join",
+      "first-normal-form-1nf"
+    ],
+    "source": {
+      "title": "PostgreSQL · Aggregate functions",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    }
+  },
+  {
+    "slug": "percentile-cont",
+    "title": "PERCENTILE_CONT()",
+    "type": "function",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "continuous percentile"
+    ],
+    "definition": "Calculates a continuous percentile by interpolating between ordered values.",
+    "implementation": "Use PERCENTILE_DISC when the answer must be an observed value, such as a discrete rating.",
+    "sql": "SELECT percentile_cont(0.95) WITHIN GROUP (ORDER BY ms) AS p95_ms FROM (VALUES (20),(32),(45),(80),(140)) AS t(ms);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "tail-latency",
+      "percentile"
+    ],
+    "source": {
+      "title": "PostgreSQL · Aggregate functions",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    }
+  },
+  {
+    "slug": "corr",
+    "title": "CORR()",
+    "type": "function",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "Computes the Pearson correlation coefficient for pairs of numeric values.",
+    "implementation": "Check the number of complete pairs. Constant series make Pearson correlation undefined.",
+    "sql": "SELECT corr(ms,depth) AS r, regr_count(ms,depth) AS pairs FROM (VALUES (50,1),(82,2),(135,3),(NULL,4)) AS t(ms,depth);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "correlation",
+      "queue-time"
+    ],
+    "source": {
+      "title": "PostgreSQL · Aggregate functions",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    }
+  },
+  {
+    "slug": "stddev-samp",
+    "title": "STDDEV_SAMP()",
+    "type": "function",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "Computes sample standard deviation from non-null measurements.",
+    "implementation": "At least two values are required. Large outliers can dominate this measure of dispersion.",
+    "sql": "SELECT avg(x),stddev_samp(x) AS spread FROM (VALUES (4),(5),(6)) AS t(x);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "random-sampling",
+      "percentile"
+    ],
+    "source": {
+      "title": "PostgreSQL · Aggregate functions",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    }
+  },
+  {
+    "slug": "date-trunc",
+    "title": "DATE_TRUNC()",
+    "type": "function",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "Truncates a timestamp to a chosen calendar boundary.",
+    "implementation": "For timestamps with time zones, specify the reporting zone. Local days near daylight saving changes may have 23 or 25 hours.",
+    "sql": "SELECT date_trunc('month',TIMESTAMPTZ '2026-03-19 10:30+00','UTC') AS month_start;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "cohort-analysis",
+      "as-of-join"
+    ],
+    "source": {
+      "title": "PostgreSQL · Date and time",
+      "url": "https://www.postgresql.org/docs/current/functions-datetime.html"
+    }
+  },
+  {
+    "slug": "generate-series",
+    "title": "GENERATE_SERIES()",
+    "type": "function",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "date spine"
+    ],
+    "definition": "Produces a sequence of values for ranges, calendars, and gap checks.",
+    "implementation": "Bound the sequence carefully before joining. Distinguish missing data from a measured count of zero.",
+    "sql": "WITH loaded(day) AS (VALUES (1),(3),(4)) SELECT n AS missing_day FROM generate_series(1,5) n WHERE NOT EXISTS (SELECT FROM loaded WHERE day=n);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "data-freshness",
+      "backfill"
+    ],
+    "source": {
+      "title": "PostgreSQL · Set-returning functions",
+      "url": "https://www.postgresql.org/docs/current/functions-srf.html"
+    }
+  },
+  {
+    "slug": "round",
+    "title": "ROUND()",
+    "type": "function",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "Rounds a numeric value to a specified number of decimal places.",
+    "implementation": "PostgreSQL numeric ties round away from zero. Agree on per-line versus final-total rounding with finance.",
+    "sql": "SELECT round(2.345::numeric,2),round(-2.345::numeric,2) AS negative;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "decimal-precision",
+      "decimal-scale"
+    ],
+    "source": {
+      "title": "PostgreSQL · Mathematical functions",
+      "url": "https://www.postgresql.org/docs/current/functions-math.html"
+    }
+  },
+  {
+    "slug": "jsonb-to-recordset",
+    "title": "JSONB_TO_RECORDSET()",
+    "type": "function",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [],
+    "definition": "Converts an array of JSON objects into rows with declared column types.",
+    "implementation": "Missing fields become null. Validate required fields before merging the results.",
+    "sql": "SELECT * FROM jsonb_to_recordset('[{\"id\":7,\"qty\":2},{\"id\":9}]'::jsonb) AS t(id int,qty int);",
+    "dialect": "PostgreSQL",
+    "related": [
+      "staging-table",
+      "data-contract"
+    ],
+    "source": {
+      "title": "PostgreSQL · JSON functions",
+      "url": "https://www.postgresql.org/docs/current/functions-json.html"
+    }
+  },
+  {
+    "slug": "regexp-replace",
+    "title": "REGEXP_REPLACE()",
+    "type": "function",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [],
+    "definition": "Replaces text matched by a regular expression.",
+    "implementation": "Preserve raw values and record the rule version. Removing punctuation can collapse distinct identifiers.",
+    "sql": "SELECT regexp_replace('AB- 102-XY','[[:space:]-]','','g') AS cleaned;",
+    "dialect": "PostgreSQL",
+    "related": [
+      "entity-resolution",
+      "crosswalk-table"
+    ],
+    "source": {
+      "title": "PostgreSQL · Pattern matching",
+      "url": "https://www.postgresql.org/docs/current/functions-matching.html"
+    }
+  },
+  {
+    "slug": "normalize-an-order-table",
+    "title": "Normalize an Order Table",
+    "type": "workflow",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "normalize schema",
+      "normalize orders"
+    ],
+    "definition": "Separate order, customer, and line-item facts without losing history.",
+    "implementation": "Start with a frozen export and a stated business key. Preserve the shipping address recorded at purchase.",
+    "steps": [
+      "Identify the grain and test uniqueness of order ID plus line number.",
+      "List dependencies, including which attributes describe the purchase and which describe the current customer.",
+      "Create customer, order and line tables with primary and foreign keys.",
+      "Load parents before children and reconstruct the original export with a join.",
+      "Compare both directions with EXCEPT ALL. Investigate any extra or missing row before switching readers."
+    ],
+    "related": [
+      "normalization",
+      "third-normal-form-3nf",
+      "lossless-join"
+    ],
+    "source": {
+      "title": "Microsoft · Database normalization",
+      "url": "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description"
+    }
+  },
+  {
+    "slug": "audit-foreign-keys",
+    "title": "Audit Foreign Keys",
+    "type": "workflow",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "orphan detection",
+      "orphan records"
+    ],
+    "definition": "Detect invalid references in an imported dataset before enforcing constraints.",
+    "implementation": "Work on a consistent snapshot so concurrent inserts do not skew the audit.",
+    "steps": [
+      "Identify mandatory keys and count missing values separately.",
+      "Find unmatched non-null references with NOT EXISTS against the parent key.",
+      "Quarantine exceptions with source IDs. Restore verified parents or correct mappings.",
+      "Add the foreign key and validate it against existing rows. Repeat the orphan count and require zero."
+    ],
+    "related": [
+      "foreign-key",
+      "referential-integrity"
+    ],
+    "source": {
+      "title": "PostgreSQL · Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "bulk-data-load",
+    "title": "Bulk Data Load",
+    "type": "workflow",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "bulk import",
+      "fill up",
+      "data population",
+      "fill-up database",
+      "bulk loading",
+      "batch ingestion",
+      "COPY"
+    ],
+    "definition": "Stage, validate, and publish large files in repeatable batches.",
+    "implementation": "Use a manifest with immutable file IDs, expected row counts and a schema version. Keep live readers on the last approved batch.",
+    "steps": [
+      "Register a batch ID and reject already published file IDs.",
+      "Load into a staging table with COPY and explicit encoding, delimiter and null rules.",
+      "Validate required fields and keys. Record rejected rows and reasons.",
+      "Match input count to accepted plus rejected counts. Compare control totals by source.",
+      "Publish accepted records and mark the batch complete in one transaction. Rehearse replay and verify counts stay unchanged."
+    ],
+    "related": [
+      "staging-table",
+      "etl",
+      "idempotency",
+      "reconcile-two-datasets"
+    ],
+    "source": {
+      "title": "PostgreSQL · Populating a database",
+      "url": "https://www.postgresql.org/docs/current/populate.html"
+    }
+  },
+  {
+    "slug": "incremental-replication",
+    "title": "Incremental Replication",
+    "type": "workflow",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "incremental load",
+      "change capture pipeline"
+    ],
+    "definition": "Start with a snapshot and keep a destination current from the change log.",
+    "implementation": "Use a connector that coordinates the snapshot with a durable log offset. Monitor retained log storage during initial copy.",
+    "steps": [
+      "Establish a consistent snapshot and log boundary before copying.",
+      "Load the snapshot and retain changes that arrive during the copy.",
+      "Apply inserts, updates and deletes in source order per key. Store the consumed offset with the commit.",
+      "Simulate a restart and confirm replay causes no duplicate effects.",
+      "Compare source and destination at a common position before directing traffic to the copy."
+    ],
+    "related": [
+      "change-data-capture",
+      "upsert",
+      "replication-lag"
+    ],
+    "source": {
+      "title": "Debezium · PostgreSQL connector",
+      "url": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html"
+    }
+  },
+  {
+    "slug": "reconcile-two-datasets",
+    "title": "Reconcile Two Datasets",
+    "type": "workflow",
+    "category": "Data Ingestion",
+    "categoryId": "data-ingestion",
+    "aliases": [
+      "data reconciliation",
+      "data validation",
+      "compare tables",
+      "data quality"
+    ],
+    "definition": "Locate missing, duplicate, or changed records between source and target.",
+    "implementation": "Align snapshot time, time zones, null handling, decimal scale and business keys.",
+    "steps": [
+      "Compare row counts, distinct keys and totals by partition.",
+      "Check duplicate keys on both sides before attempting a join.",
+      "Use a full outer join on required keys. Test values using IS DISTINCT FROM for null-safe comparisons.",
+      "Classify missing, extra and changed rows. Repair from the authoritative record.",
+      "Repeat comparisons and record unresolved exceptions with owners."
+    ],
+    "related": [
+      "grain",
+      "decimal-precision",
+      "crosswalk-table"
+    ],
+    "source": {
+      "title": "PostgreSQL · Comparison predicates",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+    }
+  },
+  {
+    "slug": "link-records-across-sources",
+    "title": "Link Records Across Sources",
+    "type": "workflow",
+    "category": "Graphs & Linking",
+    "categoryId": "graphs-linking",
+    "aliases": [
+      "cross reference datasets",
+      "match customer records",
+      "merge duplicates",
+      "data linkage"
+    ],
+    "definition": "Resolve identities across datasets while preserving uncertain matches for review.",
+    "implementation": "Keep original IDs and field provenance. Require permission to combine the sources and restrict access to identifying fields.",
+    "documentedUse": "The UK Ministry of Justice’s Splink guide demonstrates probabilistic record linkage when identifiers are missing. The checklist below is an illustrative adoption procedure.",
+    "steps": [
+      "Normalize formats on a working copy and profile missing or reused identifiers.",
+      "Match verified unique IDs first. Generate remaining candidate pairs with several blocking rules.",
+      "Score candidates on independent evidence and calibrate against labeled matches and nonmatches.",
+      "Send ambiguous pairs and conflicting identifiers to review. Keep unresolved records separate.",
+      "Write approved mappings to a versioned crosswalk. Audit false merges and missed matches on held-out examples."
+    ],
+    "related": [
+      "entity-resolution",
+      "blocking",
+      "crosswalk-table",
+      "search-precision"
+    ],
+    "source": {
+      "title": "UK Ministry of Justice · Linking records with Splink",
+      "url": "https://dataingovernment.blog.gov.uk/2022/09/23/splink-fast-accurate-and-scalable-record-linkage/"
+    }
+  },
+  {
+    "slug": "tune-a-slow-query",
+    "title": "Tune a Slow Query",
+    "type": "workflow",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "query optimization",
+      "slow SQL",
+      "query performance"
+    ],
+    "definition": "Identify expensive operations and verify a change against a representative workload.",
+    "implementation": "Use a safe replica or test dataset and fixed parameters. EXPLAIN ANALYZE executes the statement.",
+    "steps": [
+      "Record baseline p50 and p95 latency, result counts, and concurrency.",
+      "Inspect EXPLAIN (ANALYZE, BUFFERS) for row estimate errors, repeated scans, disk spills and reads.",
+      "Try one targeted change, such as fresh statistics or an index matching a selective predicate.",
+      "Compare results including duplicate counts. Rerun with common and rare values under load.",
+      "Measure write overhead and storage growth before rollout. Revert if agreed budgets are exceeded."
+    ],
+    "related": [
+      "query-plan",
+      "planner-statistics",
+      "tail-latency"
+    ],
+    "source": {
+      "title": "PostgreSQL · Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    }
+  },
+  {
+    "slug": "rebalance-shards",
+    "title": "Rebalance Shards",
+    "type": "workflow",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [
+      "resharding",
+      "repartitioning"
+    ],
+    "definition": "Move a portion of live data off an overloaded node while preserving write order.",
+    "implementation": "Use a supported migration protocol with a single authoritative writer per key and a tested cutback procedure.",
+    "steps": [
+      "Measure hot key ranges and provision destination capacity.",
+      "Copy a consistent range snapshot while capturing subsequent writes.",
+      "Replay through a recorded boundary and verify counts and row contents.",
+      "Fence old writers, drain remaining changes and atomically update routing ownership.",
+      "Reject stale routes. Monitor errors and latency before deleting old data. Reverse-sync before any rollback after new writes."
+    ],
+    "related": [
+      "sharding",
+      "data-skew",
+      "change-data-capture"
+    ],
+    "source": {
+      "title": "MongoDB · Sharding",
+      "url": "https://www.mongodb.com/docs/manual/sharding/"
+    }
+  },
+  {
+    "slug": "restore-to-a-point-in-time",
+    "title": "Restore to a Point in Time",
+    "type": "workflow",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "recover deleted data",
+      "backup recovery"
+    ],
+    "definition": "Recover from an unwanted change using a base backup and archived logs.",
+    "implementation": "Use an isolated recovery environment. Never overwrite the original data directory during a rehearsal.",
+    "steps": [
+      "Identify the last known good transaction or timestamp and confirm its time zone.",
+      "Choose a backup predating the target and verify log coverage and timeline.",
+      "Restore the backup and configure replay to pause at the target.",
+      "Confirm recovery reached the intended point. Inspect affected rows and verify application invariants.",
+      "Measure recovery time and data loss. Plan reconciliation of legitimate writes after the target before cutover."
+    ],
+    "related": [
+      "point-in-time-recovery",
+      "write-ahead-log",
+      "reconcile-two-datasets"
+    ],
+    "source": {
+      "title": "PostgreSQL · Continuous archiving and recovery",
+      "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+    }
+  },
+  {
+    "slug": "online-schema-migration",
+    "title": "Online Schema Migration",
+    "type": "workflow",
+    "category": "Operations",
+    "categoryId": "operations",
+    "aliases": [
+      "zero downtime migration",
+      "expand contract",
+      "online DDL"
+    ],
+    "definition": "Change a schema incrementally while old and new application versions coexist.",
+    "implementation": "Estimate lock cost in a realistic environment and set a short lock timeout for disruptive DDL.",
+    "steps": [
+      "Add a compatible nullable field and deploy code that maintains both representations atomically.",
+      "Backfill missing values in small primary-key batches without overwriting newer writes.",
+      "Compare new and old representations and validate constraints.",
+      "Switch readers gradually and monitor mismatches, errors and latency.",
+      "Keep rollback support until old clients are retired. Remove obsolete writes before dropping old fields."
+    ],
+    "related": [
+      "backfill",
+      "row-lock",
+      "data-contract"
+    ],
+    "source": {
+      "title": "GitLab · Avoiding downtime in migrations",
+      "url": "https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/"
+    }
+  },
+  {
+    "slug": "evaluate-search-quality",
+    "title": "Evaluate Search Quality",
+    "type": "workflow",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [
+      "search evaluation",
+      "benchmark search",
+      "data retrieval",
+      "search massive datasets"
+    ],
+    "definition": "Compare retrieval methods on relevance, response time, and operating cost.",
+    "implementation": "Prepare representative queries including rare identifiers, misspellings and broad questions. Keep a test set separate from tuning.",
+    "steps": [
+      "Freeze the corpus, permissions, relevance judgments and evaluation depth.",
+      "Run the current ranking and challenger on the same queries. Use exhaustive search for an exact vector baseline.",
+      "Measure precision and recall at k. Review regressions by query type.",
+      "Measure p95 latency, memory and throughput under expected concurrency.",
+      "Select a configuration meeting the quality floor and latency budget. Recheck after the corpus changes."
+    ],
+    "related": [
+      "hybrid-search",
+      "recall",
+      "search-precision",
+      "hnsw"
+    ],
+    "source": {
+      "title": "scikit-learn · Precision and recall",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html"
+    }
+  },
+  {
+    "slug": "accelerate-a-dashboard",
+    "title": "Accelerate a Dashboard",
+    "type": "workflow",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [
+      "interactive data retrieval",
+      "fast interactive queries",
+      "speed up dashboard",
+      "interactive analytics"
+    ],
+    "definition": "Reduce repeated scans while keeping reported metrics accurate and fresh.",
+    "implementation": "Document the acceptable delay for each metric and preserve tenant boundaries.",
+    "steps": [
+      "Trace the slowest panels and separate queue, scan and rendering time.",
+      "Restrict projected columns and filter on partition keys. Check bytes read.",
+      "Precompute common groupings with sums and counts. Recompute affected windows after late events.",
+      "Cache by tenant, authorization scope, filters and source version. Expire or invalidate on change.",
+      "Compare cached and raw results at the same snapshot. Test cold and warm latency and stale-data behavior."
+    ],
+    "related": [
+      "result-cache",
+      "rollup",
+      "partition-pruning"
+    ],
+    "source": {
+      "title": "BigQuery · Optimize query computation",
+      "url": "https://cloud.google.com/bigquery/docs/best-practices-performance-compute"
+    }
+  },
+  {
+    "slug": "measure-cohort-retention",
+    "title": "Measure Cohort Retention",
+    "type": "workflow",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [],
+    "definition": "Calculate what share of new users return after a defined interval.",
+    "implementation": "Define meaningful activity, time zone and account identity. Freeze a reporting cutoff.",
+    "steps": [
+      "Assign each user a first qualifying activity date over the full available history.",
+      "Group users by their start week and deduplicate activity per user and day.",
+      "Join to activity on day 30 and keep only users with a complete observation window.",
+      "Divide returning users by eligible users per cohort. Reconcile a small cohort by hand before publishing."
+    ],
+    "related": [
+      "cohort-analysis",
+      "grain",
+      "nullif"
+    ],
+    "source": {
+      "title": "Google Analytics · Cohort exploration",
+      "url": "https://support.google.com/analytics/answer/9670133"
+    }
+  }
+]
