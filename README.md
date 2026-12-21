@@ -34,6 +34,12 @@ codex mcp get datalex
 claude mcp add --transport stdio --scope user datalex -- node "$PWD/dist/datalex.cjs" mcp
 ```
 
+**Claude Code on Windows PowerShell**
+
+```powershell
+claude mcp add --transport stdio --scope user datalex -- node (Resolve-Path .\dist\datalex.cjs).Path mcp
+```
+
 **Other local MCP clients**
 
 Merge this entry into your client's MCP settings. Use an absolute path for the file. If the client cannot find Node, use the absolute path to the Node executable too.
@@ -48,6 +54,17 @@ Merge this entry into your client's MCP settings. Use an absolute path for the f
   }
 }
 ```
+
+On Windows, use a drive-letter absolute path and escape each backslash for JSON. For example, a server entry can look like this:
+
+```json
+{
+  "command": "node",
+  "args": ["C:\\DataLex\\dist\\datalex.cjs", "mcp"]
+}
+```
+
+If the client cannot find Node, set `command` to the absolute path to `node.exe`, escaping its backslashes too.
 
 Start a new client session. The client starts the process automatically. A manually launched stdio process waits for protocol messages and does not print a welcome screen. Remove the Codex registration with `codex mcp remove datalex`.
 
