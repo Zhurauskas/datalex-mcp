@@ -1,0 +1,83 @@
+pk|PK
+fk|FK
+btree|B-tree;btree
+first|1NF
+second|2NF
+third|3NF
+bcnf|BCNF
+norm|database normalization;normalisation
+normalize|normalize schema;normalize orders
+resolution|record linkage;deduplication;identity matching;entity matching
+fuzzy|edit distance;approximate string matching
+component|weakly connected components;WCC
+path|Dijkstra;breadth first search;BFS
+crosswalk|cross referencing;crossreference;crossreferencing;cross reference;canonical ID;identifier mapping
+linking|cross reference datasets;match customer records;merge duplicates;data linkage
+load|bulk import;fill up;data population;fill-up database;bulk loading;batch ingestion;COPY
+sync|incremental load;change capture pipeline
+reconcile|data reconciliation;data validation;compare tables;data quality
+orphan|orphan detection;orphan records
+upsert|insert on conflict
+idem|idempotent writes
+cdc|CDC
+stage|data staging
+mvcc|multi version concurrency control;multiversion concurrency control
+wal|WAL
+pitr|PITR
+restore|recover deleted data;backup recovery
+migration|zero downtime migration;expand contract;online DDL
+hnsw|hierarchical navigable small world;approximate nearest neighbor;ANN
+vector|nearest neighbor search;embeddings;similarity search
+hybrid|semantic and keyword search
+rrf|RRF
+fts|FTS;lexical search
+precis|precision at k;precision@k
+recall|recall at k;recall@k
+evaluate|search evaluation;benchmark search;data retrieval;search massive datasets
+sketch|HLL;approximate count distinct;cardinality estimation
+keyset|cursor pagination;seek method
+streaming|server side cursor;stream results
+gin|GIN;generalized inverted index
+brin|BRIN
+cover|index only scan
+multicol|multicolumn index
+plan|execution plan;EXPLAIN ANALYZE
+tune|query optimization;slow SQL;query performance
+latency|p99;p95;response time
+fast|interactive data retrieval;fast interactive queries;speed up dashboard;interactive analytics
+shard|horizontal scaling;scale out
+skew|hot key;hot partition
+reshard|resharding;repartitioning
+hashing|hash ring
+column|column store;columnar scan
+lsm|log structured merge tree;LSM-tree
+etl|extract transform load
+elt|extract load transform
+dag|DAG;dependency graph
+scd|SCD;type 2 dimension
+graph|graph database;social graph
+matview|precomputed view
+precision|fixed precision;exact numeric;money
+asof|ASOF JOIN
+cte|CTE
+recursive|recursive CTE;hierarchy traversal
+rls|RLS;tenant isolation
+warehouse|OLAP;analytical database
+contract|schema validation
+stats|ANALYZE
+pct|continuous percentile
+series|date spine
+pool|connection pooling
+lagrep|replica lag
+integrity|data integrity
+lineage|data provenance
+star|dimensional modeling
+compression|dictionary compression
+acid|atomicity consistency isolation durability
+skewwrite|snapshot isolation anomaly
+optimistic|OCC;version check
+replica|secondary replica
+surrogate|synthetic key
+junction|bridge table;many to many
+schema|DDL;database schema
+join|table joins;SQL join

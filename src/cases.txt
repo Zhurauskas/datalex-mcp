@@ -1,0 +1,16 @@
+column|Google’s Dremel combined columnar storage of nested records with a tree of workers to aggregate data across trillion-row tables. Its paper reports results for that architecture and workload.
+graph|Facebook built TAO to serve its social graph. Object and association lookups let applications retrieve relationships such as the comments on a particular post.
+vector|Facebook AI released Faiss for finding similar multimedia documents by comparing vectors. Its engineering article discusses how index choice affects memory, accuracy and search speed.
+resolution|The UK Ministry of Justice developed Splink to link records that describe the same entity without a shared unique identifier. Its public guide uses probabilistic comparisons to account for imperfect data.
+stampede|Cloudflare describes collapsing concurrent requests behind a cache lock to keep an expired object from generating many simultaneous origin fetches.
+hashing|Amazon’s Dynamo distributed keys over a ring and used virtual nodes to move a share of the data as capacity changed.
+eventual|Amazon’s Dynamo accepted concurrent versions during failures and allowed application-level reconciliation, including merging shopping cart updates.
+hybrid|Azure AI Search uses reciprocal rank fusion to combine independently ranked lexical and vector matches.
+rrf|Azure AI Search uses ranking position to fuse keyword and vector lists that have different score scales.
+sketch|Redis implements PFADD and PFCOUNT for approximate unique counts. PFMERGE combines sets represented by compatible HyperLogLog sketches.
+watermark|Apache Beam uses watermarks to estimate event-time progress. A pipeline can emit a window result and later refine it as delayed records arrive.
+pruning|PostgreSQL supports partition pruning during planning and execution, including when a bound becomes known only at execution time.
+asof|DuckDB documents joining financial events to corresponding prices using a time inequality and an instrument key.
+keyset|GitLab provides keyset pagination for traversing ordered database results using cursors. Its guide discusses tie-breaking and support for reverse navigation.
+backfill|Apache Airflow supports creating runs for earlier intervals of a time-based DAG, with controls for reprocessing and concurrency.
+linking|The UK Ministry of Justice’s Splink guide demonstrates probabilistic record linkage when identifiers are missing. The checklist below is an illustrative adoption procedure.

@@ -1,0 +1,88 @@
+model pk candidate composite junction fk surrogate check integrity orphan|PostgreSQL · Constraints|ddl-constraints
+schema|PostgreSQL · Schemas|ddl-schemas
+precision scale|PostgreSQL · Numeric types|datatype-numeric
+norm first second third normalize denorm|Microsoft · Database normalization|https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description
+fd bcnf lossless|Database System Concepts · Relational database design|https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf
+btree hash brin gin|PostgreSQL · Index types|indexes-types
+multicol|PostgreSQL · Multicolumn indexes|indexes-multicolumn
+partial|PostgreSQL · Partial indexes|indexes-partial
+cover|PostgreSQL · Index-only scans|indexes-index-only-scans
+selectivity stats|PostgreSQL · Planner statistics|planner-stats
+hnsw|pgvector · Approximate indexes|https://github.com/pgvector/pgvector#hnsw
+amplification lsm compaction|RocksDB · Tuning guide|https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide
+join|PostgreSQL · Table expressions|queries-table-expressions
+plan tune hashjoin|PostgreSQL · Using EXPLAIN|using-explain
+cte recursive cycle|PostgreSQL · Recursive queries|queries-with
+window rownum lag lead rank|PostgreSQL · Window functions|functions-window
+keyset|GitLab · Keyset pagination|https://docs.gitlab.com/development/database/keyset_pagination/
+fts|PostgreSQL · Text search|textsearch-intro
+vector|Meta · Image similarity search with Faiss|https://engineering.fb.com/2017/03/29/data-infrastructure/faiss-a-library-for-efficient-similarity-search/
+matview|PostgreSQL · Materialized views|rules-materializedviews
+predicate fast|BigQuery · Optimize query computation|https://cloud.google.com/bigquery/docs/best-practices-performance-compute
+etl elt|AWS · How ETL works|https://aws.amazon.com/what-is/etl/
+stage|Amazon Redshift · Staging tables|https://docs.aws.amazon.com/redshift/latest/dg/merge-create-staging-table.html
+load|PostgreSQL · Populating a database|populate
+cdc sync|Debezium · PostgreSQL connector|https://debezium.io/documentation/reference/stable/connectors/postgresql.html
+idem|Amazon Builders’ Library · Idempotent APIs|https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+upsert|PostgreSQL · INSERT|sql-insert
+watermark late|Apache Beam · Watermarks and late data|https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data
+backpressure|Apache Flink · Back pressure|https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/monitoring/back_pressure/
+backfill|Apache Airflow · Backfill|https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html
+column|Google Research · Dremel at web scale|https://research.google/pubs/dremel-interactive-analysis-of-web-scale-datasets-2/
+compression|Apache Parquet · Encodings|https://parquet.apache.org/docs/file-format/data-pages/encodings/
+parquet|Apache Parquet · File format|https://parquet.apache.org/docs/file-format/
+pruning partition|PostgreSQL · Table partitioning|ddl-partitioning
+bloom|RocksDB · Bloom filters|https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter
+buffer|PostgreSQL · Memory resources|runtime-config-resource
+cache|BigQuery · Using cached query results|https://cloud.google.com/bigquery/docs/cached-results
+stampede|Cloudflare · Cache revalidation at scale|https://blog.cloudflare.com/sometimes-i-cache/
+rollup|Apache Druid · Data rollup|https://druid.apache.org/docs/latest/ingestion/rollup/
+shard reshard|MongoDB · Sharding|https://www.mongodb.com/docs/manual/sharding/
+hashing quorum eventual|Amazon Science · Dynamo key-value store|https://www.amazon.science/publications/dynamo-amazons-highly-available-key-value-store
+skew locality shuffle|Amazon Redshift · Distribution styles|https://docs.aws.amazon.com/redshift/latest/dg/t_Distributing_data.html
+replica lagrep failover|PostgreSQL · Log shipping and standby servers|warm-standby
+acid|PostgreSQL · Transactions|tutorial-transactions
+mvcc|PostgreSQL · Concurrency control|mvcc-intro
+isolation serial skewwrite optimistic|PostgreSQL · Transaction isolation|transaction-iso
+lock deadlock|PostgreSQL · Explicit locking|explicit-locking
+wal checkpoint|PostgreSQL · WAL configuration|wal-configuration
+grain star scd|Kimball Group · Dimensional modeling|https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/
+asof|DuckDB · As-of joins|https://duckdb.org/docs/stable/guides/sql_features/asof_join.html
+sample|PostgreSQL · TABLESAMPLE|sql-select
+sketch|Redis · HyperLogLog|https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/
+cohort ret|Google Analytics · Cohort exploration|https://support.google.com/analytics/answer/9670133
+mean|NumPy · Weighted averages|https://numpy.org/doc/stable/reference/generated/numpy.average.html
+percentile corrterm pct corr stddev stringagg|PostgreSQL · Aggregate functions|functions-aggregate
+graph|Meta · TAO and the social graph|https://engineering.fb.com/2013/06/25/core-infra/tao-the-power-of-the-graph/
+dag|Apache Airflow · DAGs|https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html
+path|Neo4j · Dijkstra’s shortest path|https://neo4j.com/docs/graph-data-science/current/algorithms/dijkstra-source-target/
+component|Neo4j · Connected components|https://neo4j.com/docs/graph-data-science/current/algorithms/wcc/
+pagerank|Neo4j · PageRank|https://neo4j.com/docs/graph-data-science/current/algorithms/page-rank/
+resolution blocking fuzzy linking crosswalk|UK Ministry of Justice · Linking records with Splink|https://dataingovernment.blog.gov.uk/2022/09/23/splink-fast-accurate-and-scalable-record-linkage/
+hybrid rrf|Microsoft · Hybrid search ranking|https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking
+precis recall evaluate|scikit-learn · Precision and recall|https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html
+spatial|PostGIS · Spatial indexing|https://postgis.net/workshops/postgis-intro/indexing.html
+streaming|PostgreSQL · FETCH|sql-fetch
+cancel|PostgreSQL · Canceling queries|libpq-cancel
+bm25|Elasticsearch · BM25 similarity|https://www.elastic.co/docs/reference/elasticsearch/index-settings/similarity
+lake|AWS · Data lakes|https://aws.amazon.com/what-is/data-lake/
+warehouse|AWS · Data warehousing|https://aws.amazon.com/what-is/data-warehouse/
+snapshot retention|Apache Iceberg · Snapshot expiration|https://iceberg.apache.org/docs/latest/maintenance/
+vacuum|PostgreSQL · Routine vacuuming|routine-vacuuming
+latency queue|Google SRE · Monitoring distributed systems|https://sre.google/sre-book/monitoring-distributed-systems/
+pool|PgBouncer · Pool settings|https://www.pgbouncer.org/config.html
+timeout|PostgreSQL · Client defaults|runtime-config-client
+restore pitr|PostgreSQL · Continuous archiving and recovery|continuous-archiving
+rls|PostgreSQL · Row security policies|ddl-rowsecurity
+lineage|OpenLineage · Object model|https://openlineage.io/docs/spec/object-model/
+contract|dbt · Model contracts|https://docs.getdbt.com/docs/mesh/govern/model-contracts
+freshness|dbt · Source freshness|https://docs.getdbt.com/reference/resource-properties/freshness
+coalesce nullif|PostgreSQL · Conditional expressions|functions-conditional
+unnest|PostgreSQL · Array functions|functions-array
+trunc|PostgreSQL · Date and time|functions-datetime
+series|PostgreSQL · Set-returning functions|functions-srf
+round|PostgreSQL · Mathematical functions|functions-math
+json|PostgreSQL · JSON functions|functions-json
+regex|PostgreSQL · Pattern matching|functions-matching
+reconcile|PostgreSQL · Comparison predicates|functions-comparison
+migration|GitLab · Avoiding downtime in migrations|https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/
