@@ -1,0 +1,23 @@
+{
+  "name": "datalex-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node test-sql.mjs && node test.mjs",
+    "start": "node dist/datalex.cjs mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^5.3.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "@electric-sql/pglite": "^0.6.4"
+  },
+  "license": "MIT"
+}
