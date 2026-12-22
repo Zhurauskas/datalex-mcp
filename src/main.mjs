@@ -35,7 +35,7 @@ function tokens(text){
 }
 const index=entries.map(e=>{
   const weights=new Map()
-  for (const [field,w] of [[e.title,12],[e.aliases.join(' '),9],[e.definition,5],[e.category,3],[e.implementation,2],[e.illustration||e.steps?.join(' ')||e.sql,1]])
+  for (const [field,w] of [[e.title,12],[e.aliases.join(' '),9],[e.definition,5],[e.category,3],[e.implementation,2],[e.documentedUse||'',2],[e.source.title,1],[e.illustration||e.steps?.join(' ')||e.sql,1]])
     for (const word of tokens(field)) if(!weights.has(word)) weights.set(word,w)
   return {e,weights}
 })
@@ -78,7 +78,7 @@ const name=z.string().trim().min(1).max(120)
 const filters={query:z.string().max(300).optional(),category:name.optional().describe('Category ID from list_categories'),limit:z.number().int().min(1).max(50).optional(),offset:z.number().int().nonnegative().max(100000).optional()}
 const tools={
   list_categories:['List all subject areas with separate counts for terms, SQL functions and workflows.',{},()=>({total:entries.length,categories})],
-  search_terms:['Search names, aliases, definitions and examples. Use short keywords. Omit query to browse alphabetically, 10 at a time.',{...filters,type:z.enum(types).optional()},search],
+  search_terms:['Search names, aliases, definitions, examples, documented uses and source titles. Use short keywords. Omit query to browse alphabetically, 10 at a time.',{...filters,type:z.enum(types).optional()},search],
   get_term:['Get a complete entry by slug, title or exact alias, including practical guidance, source and example SQL, illustration or workflow steps.',{slug:name},({slug})=>resolve(slug)],
   list_workflows:['Find practical step-by-step procedures. Use get_term on a result for the steps.',filters,args=>search({...args,type:'workflow'})],
   related_terms:['List all incoming and outgoing cross-references with definitions.',{slug:name},related],

@@ -3,12 +3,13 @@ schema|PostgreSQL · Schemas|ddl-schemas
 precision scale|PostgreSQL · Numeric types|datatype-numeric
 norm first second third normalize denorm|Microsoft · Database normalization|https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description
 fd bcnf lossless|Database System Concepts · Relational database design|https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf
-btree hash brin gin|PostgreSQL · Index types|indexes-types
+btree hash gin|PostgreSQL · Index types|indexes-types
+brin|PostgreSQL · BRIN index types|https://www.postgresql.org/docs/current/brin.html
 multicol|PostgreSQL · Multicolumn indexes|indexes-multicolumn
 partial|PostgreSQL · Partial indexes|indexes-partial
 cover|PostgreSQL · Index-only scans|indexes-index-only-scans
 selectivity stats|PostgreSQL · Planner statistics|planner-stats
-hnsw|pgvector · Approximate indexes|https://github.com/pgvector/pgvector#hnsw
+hnsw|pgvector 0.8 · Iterative index scans|https://github.com/pgvector/pgvector/blob/v0.8.0/README.md#iterative-index-scans
 amplification lsm compaction|RocksDB · Tuning guide|https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide
 join|PostgreSQL · Table expressions|queries-table-expressions
 plan tune hashjoin|PostgreSQL · Using EXPLAIN|using-explain
@@ -86,3 +87,21 @@ json|PostgreSQL · JSON functions|functions-json
 regex|PostgreSQL · Pattern matching|functions-matching
 reconcile|PostgreSQL · Comparison predicates|functions-comparison
 migration|GitLab · Avoiding downtime in migrations|https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/
+temporalfk|PostgreSQL 18 · CREATE TABLE temporal constraints|https://www.postgresql.org/docs/18/sql-createtable.html
+unorm|PostgreSQL · String functions and Unicode normalization|https://www.postgresql.org/docs/current/functions-string.html
+multirange|PostgreSQL · Aggregate functions and range_agg|https://www.postgresql.org/docs/current/functions-aggregate.html
+iejoin|DuckDB · IEJoin range joins|https://duckdb.org/2022/05/27/iejoin
+dynamicfilter|Trino · Dynamic filtering|https://trino.io/docs/current/admin/dynamic-filtering.html
+lazy|ClickHouse · Lazy materialization|https://clickhouse.com/blog/clickhouse-gets-lazier-and-faster-introducing-lazy-materialization
+merkle|Apache Cassandra · Repair|https://cassandra.apache.org/doc/latest/cassandra/managing/operating/repair.html
+hotupdate|PostgreSQL · Heap-only tuple updates|https://www.postgresql.org/docs/current/storage-hot.html
+bitemporal|XTDB · Time in XTDB|https://docs.xtdb.com/about/time-in-xtdb.html
+theta|Apache DataSketches · Theta sketches|https://datasketches.apache.org/docs/Theta/ThetaSketches.html
+roaring|Apache Druid · Segments and bitmap indexes|https://druid.apache.org/docs/latest/design/segments
+blockwand|Elasticsearch · Block-Max WAND|https://www.elastic.co/blog/faster-retrieval-of-top-hits-in-elasticsearch-with-block-max-wand
+pitjoin|Feast · Point-in-time joins|https://docs.feast.dev/getting-started/concepts/point-in-time-joins
+leakage|scikit-learn · Data leakage|https://scikit-learn.org/stable/common_pitfalls.html#data-leakage
+calibration|scikit-learn · Probability calibration|https://scikit-learn.org/stable/modules/calibration.html
+skewmodel|Google · ML production systems monitoring|https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring
+difficulty|Research · Cold-start level difficulty prediction|https://arxiv.org/html/2401.17436v1
+simulator|Research · Simulation-based shooter balancing|https://arxiv.org/abs/2103.15451

@@ -1,7 +1,6 @@
 column|Google’s Dremel combined columnar storage of nested records with a tree of workers to aggregate data across trillion-row tables. Its paper reports results for that architecture and workload.
 graph|Facebook built TAO to serve its social graph. Object and association lookups let applications retrieve relationships such as the comments on a particular post.
 vector|Facebook AI released Faiss for finding similar multimedia documents by comparing vectors. Its engineering article discusses how index choice affects memory, accuracy and search speed.
-resolution|The UK Ministry of Justice developed Splink to link records that describe the same entity without a shared unique identifier. Its public guide uses probabilistic comparisons to account for imperfect data.
 stampede|Cloudflare describes collapsing concurrent requests behind a cache lock to keep an expired object from generating many simultaneous origin fetches.
 hashing|Amazon’s Dynamo distributed keys over a ring and used virtual nodes to move a share of the data as capacity changed.
 eventual|Amazon’s Dynamo accepted concurrent versions during failures and allowed application-level reconciliation, including merging shopping cart updates.
@@ -14,3 +13,8 @@ asof|DuckDB documents joining financial events to corresponding prices using a t
 keyset|GitLab provides keyset pagination for traversing ordered database results using cursors. Its guide discusses tie-breaking and support for reverse navigation.
 backfill|Apache Airflow supports creating runs for earlier intervals of a time-based DAG, with controls for reprocessing and concurrency.
 linking|The UK Ministry of Justice’s Splink guide demonstrates probabilistic record linkage when identifiers are missing. The checklist below is an illustrative adoption procedure.
+resolution|The UK Ministry of Justice developed Splink to link records that describe the same entity without a shared unique identifier. Its public guide uses probabilistic comparisons to account for imperfect data. Splink documents term-frequency adjustments that weight agreement on rare values differently from agreement on common values. This improves comparison scoring in its linkage model; it does not make a single value sufficient proof of identity. https://moj-analytical-services.github.io/splink/topic_guides/comparisons/term-frequency.html
+sync|Netflix's DBLog paper presents incremental snapshots combined with log-based CDC and reports a production deployment. Its snapshot protocol coordinates chunks with concurrent changes.
+difficulty|The Lily's Garden research study required players to have completed at least 200 levels and used historical player and level features to predict attempts on unseen levels. It does not validate first-session clear-rate forecasts.
+simulator|A shooter study compared model estimates with repeat simulations for 60 selected class pairings across 20 maps, using ten matches per case. Its confidence-interval results were mixed. This supports a narrow experiment on simulator outputs under that setup, not predictions of human response.
+component|Splink documents bridge metrics for identifying candidate links that connect record-linkage clusters. The metric prioritizes review; it does not prove a link is false. https://moj-analytical-services.github.io/splink/topic_guides/evaluation/clusters/graph_metrics.html

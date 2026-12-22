@@ -81,3 +81,21 @@ surrogate|synthetic key
 junction|bridge table;many to many
 schema|DDL;database schema
 join|table joins;SQL join
+temporalfk|temporal foreign key;period foreign key;temporal referential integrity
+unorm|unicode normalization;NFC;NFKC
+multirange|multi range;range union;range_agg
+iejoin|interval overlap join;range join
+dynamicfilter|dynamic filtering;runtime join filter
+lazy|lazy materialization;deferred payload read
+merkle|merkle tree repair;anti-entropy repair
+hotupdate|heap-only tuple;HOT update;heap only tuple
+bitemporal|bi-temporal;valid time transaction time;system recorded time
+theta|theta sketch;set sketch;set operation sketch
+roaring|roaring bitmap;compressed bitmap;bitmap index
+blockwand|block-max wand;block max wand;wand pruning
+pitjoin|point in time feature join;point-in-time join;feature store join
+leakage|data leakage;target leakage
+calibration|probability calibration;calibration curve;reliability diagram
+skewmodel|training serving skew;training-serving skew;train serve skew
+difficulty|level difficulty prediction;game difficulty forecast;difficulty forecast
+simulator|surrogate modeling;game simulation screening;bot simulation pilot
