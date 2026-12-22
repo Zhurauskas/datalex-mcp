@@ -1,6 +1,6 @@
 # DataLex · Database dictionary MCP
 
-Look up 126 terms, 16 SQL functions and 13 workflows across 12 areas. The 155 entries include 49 tested PostgreSQL examples, 88 distinct reference links and a connected set of editorial cross-references.
+Look up 142 terms, 16 SQL functions and 15 workflows across 13 areas. The 173 entries include 49 PostgreSQL examples, 106 distinct reference links and a connected set of editorial cross-references.
 
 DataLex runs locally using Node.js 20 or newer. A supported Node.js LTS release is recommended. The server requires no hosting, npm install, API key, account or database credentials. Your AI client may have its own fees or send tool inputs and outputs to its model provider.
 
@@ -73,6 +73,7 @@ Start a new client session. The client starts the process automatically. A manua
 - Use DataLex to find the workflow for linking two customer lists without a shared ID. Explain how to review uncertain matches and preserve the original keys.
 - Show a DataLex reading path between a B-tree index and keyset pagination. Give me the sample SQL and describe a failure mode when records change.
 - Use DataLex to evaluate hybrid search. Explain how to measure precision, recall and p95 latency against an exact baseline.
+- Find the level difficulty forecasting workflow. Separate the cited research from the proposed pilot and show how point-in-time features, later-release holdouts and designer review limit the claims.
 - Find a way to speed up an interactive report over a large events table. Distinguish techniques that preserve exact counts from estimates. Cite the references in DataLex.
 
 ## Tools
@@ -87,7 +88,7 @@ Start a new client session. The client starts the process automatically. A manua
 | `list_workflows` | optional query, category, limit, offset | Procedures to retrieve with get_term |
 | `list_saved_terms` | none | Entries from the optional DATALEX_SAVED environment variable |
 
-Search is local and lexical. It favors titles and aliases over body text. Use short keywords and follow the returned slugs. Type accepts term, function or workflow. The default limit is 10, the maximum is 50. Pass nextOffset as offset to continue. Omit the query to browse alphabetically. Set DATALEX_SAVED on the MCP process to a comma-separated list such as `sharding,CDC,entity-resolution` to configure bookmarks. The server does not record usage or maintain a popularity ranking.
+Search is local and lexical. It favors titles and aliases over body text. It also indexes documented uses and source titles. Use short keywords and follow the returned slugs. Type accepts term, function or workflow. The default limit is 10, the maximum is 50. Pass nextOffset as offset to continue. Omit the query to browse alphabetically. Set DATALEX_SAVED on the MCP process to a comma-separated list such as `sharding,CDC,entity-resolution` to configure bookmarks. The server does not record usage or maintain a popularity ranking.
 
 Resources are `datalex://dictionary/catalog` and `datalex://dictionary/entry/{slug}`. The Markdown and JSON exports are in dist.
 
@@ -115,7 +116,7 @@ HTTP listens on loopback only, with Host and Origin checks. There is no remote a
 
 Entries contain practical notes and a source link. Some entries include a documented use from that source. Illustrations, example values and workflow checklists are original teaching examples. They do not predict production performance. Confirm versions, workload, permissions, backup coverage and rollback behavior before applying changes.
 
-The MCP only returns reference material. It cannot inspect a live system or execute SQL. The SQL snippets are independent examples for a fresh PostgreSQL sandbox. Some create objects, write rows, or alter session settings. Run them in isolation. Vendor-specific behavior can differ across engines.
+The MCP only returns reference material. It cannot inspect a live system, execute SQL, connect to game telemetry or train a model. The level-difficulty workflow is a proposed validation procedure, not a validated predictor. The SQL snippets are independent examples for a fresh PostgreSQL sandbox. Some create objects, write rows, or alter session settings. Run them in isolation. Vendor-specific behavior can differ across engines.
 
 ## License
 
@@ -123,7 +124,7 @@ DataLex's original source code and dictionary content are available under the MI
 
 ## Maintain the dictionary
 
-The ready-to-run file bundles its dependencies and the data. To edit it, use the source in the ZIP and run `npm ci` in the extracted folder, followed by `npm test`. The test suite rebuilds the executable and exports, checks IDs and references, runs SQL in PGlite, and exercises both transports with the official MCP SDK. It requires a free loopback port 27341. For a build alone use `npm run build`.
+The ready-to-run file bundles its dependencies and the data. To edit it, use the source in the ZIP and run `npm ci` in the extracted folder, followed by `npm test`. The test suite rebuilds the executable and exports, checks IDs and references, runs SQL in PGlite, and exercises both transports with the official MCP SDK. SQL examples must return rows; the optimistic concurrency example also checks its changed row and complete final inventory against expected values. The transport checks require a free loopback port 27341. For a build alone use `npm run build`.
 
 In src/entries.txt, a heading starts with #. Each following line contains six pipe-delimited fields in this order.
 
