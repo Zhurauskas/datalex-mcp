@@ -72,9 +72,9 @@
     "aliases": [
       "FK"
     ],
-    "definition": "A constraint that links values in one table to a unique key in another.",
-    "implementation": "Choose delete behavior explicitly and consider indexing the referencing columns for joins and parent deletes.",
-    "sql": "CREATE TABLE users (id int PRIMARY KEY);\nCREATE TABLE posts (author int REFERENCES users(id));\nINSERT INTO users VALUES (7);\nINSERT INTO posts VALUES (7);\nSELECT * FROM posts;",
+    "definition": "A constraint that requires non-null key values to match a referenced row in the same table or another table.",
+    "implementation": "For a mandatory relationship use NOT NULL on the referencing columns too. Choose delete behavior and consider indexing the referencing columns.",
+    "sql": "CREATE TABLE category (id int PRIMARY KEY, parent_id int REFERENCES category(id));\nINSERT INTO category VALUES (1,NULL),(2,1);\nSELECT id,parent_id FROM category ORDER BY id;",
     "dialect": "PostgreSQL",
     "related": [
       "primary-key",
@@ -83,6 +83,30 @@
     "source": {
       "title": "PostgreSQL · Constraints",
       "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  },
+  {
+    "slug": "temporal-foreign-key",
+    "title": "Temporal Foreign Key",
+    "type": "term",
+    "category": "Data Modeling",
+    "categoryId": "data-modeling",
+    "aliases": [
+      "temporal foreign key",
+      "period foreign key",
+      "temporal referential integrity"
+    ],
+    "definition": "A reference constraint that requires a row's time period to be covered by periods belonging to the referenced key.",
+    "implementation": "PostgreSQL 18 supports PERIOD foreign keys with a referenced WITHOUT OVERLAPS key. For mandatory coverage, make both the referencing key and period NOT NULL. A gap in parent coverage is a violation.",
+    "illustration": "A project assignment spans three months. Two consecutive parent rows cover its interval; a one-day gap makes the temporal reference invalid.",
+    "related": [
+      "foreign-key",
+      "as-of-join",
+      "referential-integrity"
+    ],
+    "source": {
+      "title": "PostgreSQL 18 · CREATE TABLE temporal constraints",
+      "url": "https://www.postgresql.org/docs/18/sql-createtable.html"
     }
   },
   {
@@ -235,6 +259,30 @@
     "source": {
       "title": "Microsoft · Database normalization",
       "url": "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description"
+    }
+  },
+  {
+    "slug": "unicode-normalization",
+    "title": "Unicode Normalization",
+    "type": "term",
+    "category": "Normalization",
+    "categoryId": "normalization",
+    "aliases": [
+      "unicode normalization",
+      "NFC",
+      "NFKC"
+    ],
+    "definition": "Converting canonically or compatibly equivalent Unicode strings to a chosen normalization form.",
+    "implementation": "In UTF-8 PostgreSQL, normalize(text, NFC) can standardize canonically equivalent text. Preserve raw input and check for collisions. NFKC also folds compatibility characters, which can merge values that were previously distinct.",
+    "illustration": "Two spellings of an accented name use different code-point sequences but compare alike after NFC. Keep the original value for audit.",
+    "related": [
+      "normalization",
+      "entity-resolution",
+      "referential-integrity"
+    ],
+    "source": {
+      "title": "PostgreSQL · String functions and Unicode normalization",
+      "url": "https://www.postgresql.org/docs/current/functions-string.html"
     }
   },
   {
@@ -564,15 +612,15 @@
       "BRIN"
     ],
     "definition": "A compact index that summarizes groups of physical pages so scans can skip irrelevant ranges.",
-    "implementation": "BRIN works best when values correlate with physical location. Overlapping ranges increase rechecks.",
+    "implementation": "BRIN works best when values correlate with physical location. PostgreSQL 14 and later also provide minmax-multi operator classes, which keep multiple intervals per page range for outliers. Compare rechecks and index size; widely scattered data can defeat both forms.",
     "illustration": "An append-only log stores timestamps in arrival order. A daily filter can discard months of pages using minimum and maximum timestamps.",
     "related": [
       "partitioning",
       "b-tree-index"
     ],
     "source": {
-      "title": "PostgreSQL · Index types",
-      "url": "https://www.postgresql.org/docs/current/indexes-types.html"
+      "title": "PostgreSQL · BRIN index types",
+      "url": "https://www.postgresql.org/docs/current/brin.html"
     }
   },
   {
@@ -606,7 +654,7 @@
       "ANN"
     ],
     "definition": "A layered proximity graph for approximate nearest-neighbor search over vectors.",
-    "implementation": "Hierarchical Navigable Small World search starts on sparse layers and refines candidates near the bottom. Larger search budgets generally improve recall.",
+    "implementation": "Hierarchical Navigable Small World search starts on sparse layers and refines candidates near the bottom. Larger search budgets generally improve recall. With pgvector 0.8 or newer, iterative scans can continue after filters reject candidates; search caps still apply. Compare recall and latency against exact results using the same filter.",
     "illustration": "Compare a candidate list against an exact top 10. Finding 9 of those neighbors gives recall@10 of 0.9.",
     "related": [
       "vector-search",
@@ -614,8 +662,8 @@
       "property-graph"
     ],
     "source": {
-      "title": "pgvector · Approximate indexes",
-      "url": "https://github.com/pgvector/pgvector#hnsw"
+      "title": "pgvector 0.8 · Iterative index scans",
+      "url": "https://github.com/pgvector/pgvector/blob/v0.8.0/README.md#iterative-index-scans"
     }
   },
   {
@@ -856,6 +904,76 @@
     "source": {
       "title": "BigQuery · Optimize query computation",
       "url": "https://cloud.google.com/bigquery/docs/best-practices-performance-compute"
+    }
+  },
+  {
+    "slug": "multirange-coverage",
+    "title": "Multirange Coverage",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "multi range",
+      "range union",
+      "range_agg"
+    ],
+    "definition": "A normalized set of non-overlapping ranges that can represent disjoint periods.",
+    "implementation": "Union observed intervals, then subtract them from expected coverage to find gaps. Include entities with no observations and treat a missing aggregate as an empty multirange.",
+    "illustration": "For a device expected online all day, union its observed intervals and compare them with that day. A quiet device must still appear in the expected-device input.",
+    "related": [
+      "as-of-join",
+      "generate-series",
+      "data-freshness"
+    ],
+    "source": {
+      "title": "PostgreSQL · Aggregate functions and range_agg",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+    }
+  },
+  {
+    "slug": "iejoin",
+    "title": "IEJoin",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "interval overlap join",
+      "range join"
+    ],
+    "definition": "A join algorithm for conditions that compare two columns with inequalities.",
+    "implementation": "For nonempty half-open intervals, overlap requires a.start < b.end and b.start < a.end. DuckDB may use IEJoin for these two inequalities; inspect the plan. A large result still takes time to produce.",
+    "illustration": "Join reservation intervals to maintenance windows only when the two half-open ranges overlap.",
+    "related": [
+      "join",
+      "as-of-join",
+      "query-plan"
+    ],
+    "source": {
+      "title": "DuckDB · IEJoin range joins",
+      "url": "https://duckdb.org/2022/05/27/iejoin"
+    }
+  },
+  {
+    "slug": "dynamic-filtering",
+    "title": "Dynamic Filtering",
+    "type": "term",
+    "category": "Querying",
+    "categoryId": "querying",
+    "aliases": [
+      "dynamic filtering",
+      "runtime join filter"
+    ],
+    "definition": "A runtime filter built from one side of a join and applied while reading the other side.",
+    "implementation": "Check whether the connector can push the filter into the scan. Compare bytes read and plan details; dynamic filtering has little value when the build side is large or the source cannot apply it.",
+    "illustration": "A query joins a huge fact table to a small list of active products. The engine can use product IDs from the build side to reduce fact-side reads.",
+    "related": [
+      "predicate-pushdown",
+      "join",
+      "query-plan"
+    ],
+    "source": {
+      "title": "Trino · Dynamic filtering",
+      "url": "https://trino.io/docs/current/admin/dynamic-filtering.html"
     }
   },
   {
@@ -1118,8 +1236,8 @@
     "categoryId": "storage-caching",
     "aliases": [],
     "definition": "A horizontal partition of a Parquet file with a separate column chunk for each field.",
-    "implementation": "Balance sequential reads against the ability to skip groups. Sorting by frequent filters can improve statistics.",
-    "illustration": "A group spans March 1–8. File statistics let an April query skip the entire group.",
+    "implementation": "Balance sequential reads against the ability to skip groups. Sorting by frequent filters can improve statistics. A supporting reader can also use page indexes to skip pages inside a group; confirm the file contains the index and the reader uses it.",
+    "illustration": "A group spans March 1–8. File statistics let an April query skip the entire group. A page index may narrow a qualifying group further when the query's column predicate matches its page bounds.",
     "related": [
       "columnar-storage",
       "partition-pruning"
@@ -1127,6 +1245,29 @@
     "source": {
       "title": "Apache Parquet · File format",
       "url": "https://parquet.apache.org/docs/file-format/"
+    }
+  },
+  {
+    "slug": "lazy-materialization",
+    "title": "Lazy Materialization",
+    "type": "term",
+    "category": "Storage & Caching",
+    "categoryId": "storage-caching",
+    "aliases": [
+      "lazy materialization",
+      "deferred payload read"
+    ],
+    "definition": "Deferring reads of wide or expensive columns until after filters and top-k selection reduce the candidate rows.",
+    "implementation": "Rank candidates using narrow columns, then fetch large payloads for the winners. Columns needed for filtering or sorting must be read earlier. Compare bytes read with identical output and ordering.",
+    "illustration": "A search ranks ten million rows by timestamp and returns ten descriptions. The engine can rank IDs and timestamps first, then read the ten description payloads.",
+    "related": [
+      "columnar-storage",
+      "query-plan",
+      "predicate-pushdown"
+    ],
+    "source": {
+      "title": "ClickHouse · Lazy materialization",
+      "url": "https://clickhouse.com/blog/clickhouse-gets-lazier-and-faster-introducing-lazy-materialization"
     }
   },
   {
@@ -1160,7 +1301,7 @@
       "LSM-tree"
     ],
     "definition": "A log-structured merge tree buffers writes in memory and flushes them into sorted runs.",
-    "implementation": "Background merges reclaim obsolete versions. Monitor compaction debt and read amplification.",
+    "implementation": "Background merges reclaim obsolete versions. Monitor compaction debt and read amplification. Key-value separation such as RocksDB BlobDB can reduce compaction writes for large values, at the cost of extra reads and blob garbage collection.",
     "illustration": "A key may have several versions across runs. Readers use visible sequence numbers to choose the right one.",
     "related": [
       "compaction",
@@ -1385,7 +1526,7 @@
     "aliases": [],
     "definition": "Placing computation near the data it needs, or keeping related records together.",
     "implementation": "Co-locate frequently joined tables on the same distribution key when skew permits.",
-    "illustration": "Orders and payments are both partitioned by customer. Their join can execute locally on each worker.",
+    "illustration": "Orders and payments are distributed by customer with matching shard placement. An equality join on that customer key can run locally on each worker.",
     "related": [
       "shuffle",
       "sharding"
@@ -1496,6 +1637,29 @@
     }
   },
   {
+    "slug": "merkle-tree-repair",
+    "title": "Merkle Tree Repair",
+    "type": "term",
+    "category": "Scaling & Distribution",
+    "categoryId": "scaling-distribution",
+    "aliases": [
+      "merkle tree repair",
+      "anti-entropy repair"
+    ],
+    "definition": "Comparing compact tree summaries to locate ranges that differ between replicas.",
+    "implementation": "Cassandra repair uses Merkle trees to find mismatching ranges before streaming repair data. Tree construction reads data. A mismatch locates divergence; it does not decide which value is correct for the business.",
+    "illustration": "Two replicas compare range summaries and descend into a mismatching branch before transferring the differing rows.",
+    "related": [
+      "reconcile-two-datasets",
+      "read-replica",
+      "quorum"
+    ],
+    "source": {
+      "title": "Apache Cassandra · Repair",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/repair.html"
+    }
+  },
+  {
     "slug": "acid",
     "title": "ACID",
     "type": "term",
@@ -1586,8 +1750,8 @@
       "snapshot isolation anomaly"
     ],
     "definition": "An anomaly where transactions read overlapping state and update different rows, violating a shared rule.",
-    "implementation": "Protect the whole invariant with serializable execution or a shared lock that every writer takes.",
-    "illustration": "Two requests both see space for one more booking and insert different reservations, exceeding capacity.",
+    "implementation": "In PostgreSQL, run the invariant check and write together at SERIALIZABLE in every participating transaction. Retry the entire transaction on a serialization failure.",
+    "illustration": "Two transactions can both take FOR SHARE on the same event row, see one seat left and insert separate bookings. Under SERIALIZABLE, one must retry if both bookings would violate the checked capacity.",
     "related": [
       "serializability",
       "row-lock"
@@ -1647,8 +1811,8 @@
       "version check"
     ],
     "definition": "Detecting conflicting updates by checking whether a version changed since the read.",
-    "implementation": "Treat zero updated rows as a possible conflict or missing record. Re-read before deciding to retry.",
-    "sql": "CREATE TABLE inventory (qty int, rev int);\nINSERT INTO inventory VALUES (7,2);\nUPDATE inventory SET qty=qty-1, rev=rev+1 WHERE rev=2 AND qty>0 RETURNING *;",
+    "implementation": "Match the primary key and expected version in the same update. If no row changes, check for a stale version, a missing item or insufficient stock before retrying.",
+    "sql": "CREATE TABLE inventory (sku text PRIMARY KEY, qty int NOT NULL, rev int NOT NULL);\nINSERT INTO inventory VALUES ('A',7,2),('B',4,2);\nUPDATE inventory SET qty=qty-1, rev=rev+1 WHERE sku='A' AND rev=2 AND qty>0 RETURNING sku,qty,rev;\nSELECT sku,qty,rev FROM inventory ORDER BY sku;",
     "dialect": "PostgreSQL",
     "related": [
       "row-lock",
@@ -1678,6 +1842,30 @@
     "source": {
       "title": "PostgreSQL · WAL configuration",
       "url": "https://www.postgresql.org/docs/current/wal-configuration.html"
+    }
+  },
+  {
+    "slug": "heap-only-tuple-update",
+    "title": "Heap-Only Tuple Update",
+    "type": "term",
+    "category": "Transactions",
+    "categoryId": "transactions",
+    "aliases": [
+      "heap-only tuple",
+      "HOT update",
+      "heap only tuple"
+    ],
+    "definition": "A PostgreSQL update that can avoid adding ordinary index entries for the new row version.",
+    "implementation": "The new tuple must fit on the same heap page. Columns used by non-summarizing indexes must not change; BRIN and other summarizing indexes do not impose that restriction. Compare n_tup_hot_upd with n_tup_upd and leave page space where updates are frequent.",
+    "illustration": "Lowering a fillfactor leaves room for updated rows on their original page. A price change can then avoid new B-tree entries if indexed columns stay unchanged.",
+    "related": [
+      "mvcc",
+      "write-amplification",
+      "block-range-index"
+    ],
+    "source": {
+      "title": "PostgreSQL · Heap-only tuple updates",
+      "url": "https://www.postgresql.org/docs/current/storage-hot.html"
     }
   },
   {
@@ -1907,6 +2095,55 @@
     }
   },
   {
+    "slug": "bitemporal-data",
+    "title": "Bitemporal Data",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "bi-temporal",
+      "valid time transaction time",
+      "system recorded time"
+    ],
+    "definition": "A history that records both when a fact applied in the modeled world and when the system knew that version.",
+    "implementation": "Keep valid time separate from recorded transaction time. This supports reproducing a report as it was known then and correcting it later. Database-record time may differ from when a model could access a feature.",
+    "illustration": "A contract was effective on March 1, but the correction arrived on March 5. Querying both time dimensions distinguishes what was true from what the warehouse knew on March 3.",
+    "related": [
+      "as-of-join",
+      "slowly-changing-dimension",
+      "data-lineage",
+      "point-in-time-feature-join"
+    ],
+    "source": {
+      "title": "XTDB · Time in XTDB",
+      "url": "https://docs.xtdb.com/about/time-in-xtdb.html"
+    }
+  },
+  {
+    "slug": "theta-sketch",
+    "title": "Theta Sketch",
+    "type": "term",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "theta sketch",
+      "set sketch",
+      "set operation sketch"
+    ],
+    "definition": "A mergeable probabilistic sketch for estimating distinct sets and their intersections or differences.",
+    "implementation": "Use compatible sketches for set operations. Small intersections can have high relative error even when each set estimate looks stable. Use source records for membership decisions.",
+    "illustration": "Estimate overlap between two large player cohorts before deciding whether a more expensive exact comparison is needed.",
+    "related": [
+      "hyperloglog",
+      "random-sampling",
+      "evaluate-search-quality"
+    ],
+    "source": {
+      "title": "Apache DataSketches · Theta sketches",
+      "url": "https://datasketches.apache.org/docs/Theta/ThetaSketches.html"
+    }
+  },
+  {
     "slug": "property-graph",
     "title": "Property Graph",
     "type": "term",
@@ -2028,7 +2265,8 @@
       "WCC"
     ],
     "definition": "A maximal set of vertices connected by paths in an undirected graph.",
-    "implementation": "Weak components ignore direction. A single incorrect bridge can merge two otherwise unrelated groups.",
+    "implementation": "Weak components ignore direction. In record-linkage clusters, review candidate bridge edges because one erroneous link can join two large groups. A bridge metric is a review signal, not proof that the link is false.",
+    "documentedUse": "Splink documents bridge metrics for identifying candidate links that connect record-linkage clusters. The metric prioritizes review; it does not prove a link is false. https://moj-analytical-services.github.io/splink/topic_guides/evaluation/clusters/graph_metrics.html",
     "illustration": "Group accounts linked by a shared payment instrument for investigation. Shared infrastructure alone does not establish fraud.",
     "related": [
       "property-graph",
@@ -2071,8 +2309,8 @@
       "entity matching"
     ],
     "definition": "Identifying records from different sources that refer to the same real-world entity.",
-    "implementation": "Measure false merges and missed matches on labeled examples. Keep ambiguous cases separate for review.",
-    "documentedUse": "The UK Ministry of Justice developed Splink to link records that describe the same entity without a shared unique identifier. Its public guide uses probabilistic comparisons to account for imperfect data.",
+    "implementation": "Measure false merges and missed matches on labeled examples. Agreement on a rare value can be more informative than agreement on a common one; calibrate false links and missed matches by value-frequency band. Keep ambiguous cases separate for review.",
+    "documentedUse": "The UK Ministry of Justice developed Splink to link records that describe the same entity without a shared unique identifier. Its public guide uses probabilistic comparisons to account for imperfect data. Splink documents term-frequency adjustments that weight agreement on rare values differently from agreement on common values. This improves comparison scoring in its linkage model; it does not make a single value sufficient proof of identity. https://moj-analytical-services.github.io/splink/topic_guides/comparisons/term-frequency.html",
     "illustration": "Link a court record and a case management record despite differences in name formatting, using independent evidence and a review threshold.",
     "related": [
       "blocking",
@@ -2222,6 +2460,30 @@
     }
   },
   {
+    "slug": "roaring-bitmap",
+    "title": "Roaring Bitmap",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [
+      "roaring bitmap",
+      "compressed bitmap",
+      "bitmap index"
+    ],
+    "definition": "A compressed bitmap that stores exact membership sets using containers suited to local value density.",
+    "implementation": "Intersect bitmaps only when their row-ID namespaces match. Segment-local row IDs are not global identities. Count distinct entities only after deduplicating stable entity IDs across matching rows.",
+    "illustration": "Two filters select row-ID sets for the same segment. Their exact intersection gives rows satisfying both predicates.",
+    "related": [
+      "selectivity",
+      "evaluate-search-quality",
+      "hyperloglog"
+    ],
+    "source": {
+      "title": "Apache Druid · Segments and bitmap indexes",
+      "url": "https://druid.apache.org/docs/latest/design/segments"
+    }
+  },
+  {
     "slug": "search-precision",
     "title": "Search Precision",
     "type": "term",
@@ -2321,6 +2583,30 @@
     "source": {
       "title": "Elasticsearch · BM25 similarity",
       "url": "https://www.elastic.co/docs/reference/elasticsearch/index-settings/similarity"
+    }
+  },
+  {
+    "slug": "block-max-wand",
+    "title": "Block-Max WAND",
+    "type": "term",
+    "category": "Search & Retrieval",
+    "categoryId": "search-retrieval",
+    "aliases": [
+      "block-max wand",
+      "block max wand",
+      "wand pruning"
+    ],
+    "definition": "A top-k retrieval algorithm that uses score upper bounds to skip document blocks that cannot beat the current result threshold.",
+    "implementation": "Correct upper bounds preserve the top results while avoiding some scoring work. Requiring an exact total hit count can reduce or remove the savings; report count semantics separately from top-k accuracy.",
+    "illustration": "After the result heap fills, a block whose maximum possible score is below the current kth score can be skipped.",
+    "related": [
+      "bm25",
+      "recall",
+      "search-precision"
+    ],
+    "source": {
+      "title": "Elasticsearch · Block-Max WAND",
+      "url": "https://www.elastic.co/blog/faster-retrieval-of-top-hits-in-elasticsearch-with-block-max-wand"
     }
   },
   {
@@ -2457,7 +2743,7 @@
     "aliases": [],
     "definition": "Time a request spends waiting for execution capacity.",
     "implementation": "Trace admission, connection acquisition and query execution separately. Adding workers may overload a saturated database.",
-    "illustration": "A request spends 850 ms waiting for a connection and 50 ms running SQL. Optimizing the statement alone can save at most 50 ms.",
+    "illustration": "A request spends 850 ms waiting for a connection and 50 ms running SQL. If the wait stays fixed, reducing SQL time can save at most 50 ms. Under load, shorter queries can also free connections sooner.",
     "related": [
       "connection-pool",
       "tail-latency"
@@ -3077,7 +3363,8 @@
       "change capture pipeline"
     ],
     "definition": "Start with a snapshot and keep a destination current from the change log.",
-    "implementation": "Use a connector that coordinates the snapshot with a durable log offset. Monitor retained log storage during initial copy.",
+    "implementation": "Use a connector that coordinates the snapshot with a durable log offset. Some incremental snapshot protocols use low and high log watermarks to reconcile a chunk with concurrent changes; these are distinct from event-time watermarks. Monitor retained log storage during the initial copy.",
+    "documentedUse": "Netflix's DBLog paper presents incremental snapshots combined with log-based CDC and reports a production deployment. Its snapshot protocol coordinates chunks with concurrent changes.",
     "steps": [
       "Establish a consistent snapshot and log boundary before copying.",
       "Load the snapshot and retain changes that arrive during the copy.",
@@ -3363,6 +3650,171 @@
     "source": {
       "title": "Google Analytics · Cohort exploration",
       "url": "https://support.google.com/analytics/answer/9670133"
+    }
+  },
+  {
+    "slug": "pilot-level-difficulty-forecasting",
+    "title": "Pilot Level Difficulty Forecasting",
+    "type": "workflow",
+    "category": "Analytics",
+    "categoryId": "analytics",
+    "aliases": [
+      "level difficulty prediction",
+      "game difficulty forecast",
+      "difficulty forecast"
+    ],
+    "definition": "Rank level versions for human playtesting against an agreed first-attempt clear-rate target.",
+    "implementation": "Treat this as a proposed pilot. Published attempts-per-success research does not validate a first-session clear-rate forecast. Use only approved, versioned studio data and keep data access, training and model artifacts within the studio's chosen boundary.",
+    "documentedUse": "The Lily's Garden research study required players to have completed at least 200 levels and used historical player and level features to predict attempts on unseen levels. It does not validate first-session clear-rate forecasts.",
+    "steps": [
+      "Define the audience and first exposure before scoring. Join the terminal outcome to its attempt and level version. Classify quits, crashes, missing telemetry and unfinished attempts separately.",
+      "Freeze each feature at the designer-review cutoff using point-in-time availability. Exclude outcomes and later corrections. Keep bot results separate unless the bot could have run by that cutoff.",
+      "Set a baseline from comparable historical levels and audience cohorts. Compare a simple model first; test a neural network only if board structure or other inputs add value on held-out releases.",
+      "Hold out later releases and entire level families for the final comparison. Use the same holdout for every method and report coverage and sample counts.",
+      "Measure calibration and mean absolute error in percentage points. At a fixed review budget, count confirmed below-target levels caught and missed. Include a random sample of unflagged levels to estimate misses.",
+      "Review uncertain cases with designers. Collect outcomes for the exact shipped version, then evaluate the forecast before retraining. Do not automatically change level design from model output."
+    ],
+    "related": [
+      "cohort-analysis",
+      "point-in-time-feature-join",
+      "data-leakage",
+      "probability-calibration",
+      "training-serving-skew",
+      "bitemporal-data",
+      "evaluate-search-quality"
+    ],
+    "source": {
+      "title": "Research · Cold-start level difficulty prediction",
+      "url": "https://arxiv.org/html/2401.17436v1"
+    }
+  },
+  {
+    "slug": "point-in-time-feature-join",
+    "title": "Point-in-Time Feature Join",
+    "type": "term",
+    "category": "ML & Prediction",
+    "categoryId": "ml-prediction",
+    "aliases": [
+      "point in time feature join",
+      "point-in-time join",
+      "feature store join"
+    ],
+    "definition": "Joining each prediction example to the latest feature value available at its prediction cutoff.",
+    "implementation": "Use event time and feature availability time where late arrival or correction is possible. Event time alone can admit information that the model could not yet access. Confirm the feature store's point-in-time semantics.",
+    "illustration": "A level review on Tuesday uses the latest player cohort summary available Tuesday. A correction that arrived Thursday is excluded from that historical feature row.",
+    "related": [
+      "as-of-join",
+      "bitemporal-data",
+      "data-leakage",
+      "data-lineage"
+    ],
+    "source": {
+      "title": "Feast · Point-in-time joins",
+      "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins"
+    }
+  },
+  {
+    "slug": "data-leakage",
+    "title": "Data Leakage",
+    "type": "term",
+    "category": "ML & Prediction",
+    "categoryId": "ml-prediction",
+    "aliases": [
+      "data leakage",
+      "target leakage"
+    ],
+    "definition": "Information from evaluation data or an unavailable future fact entering model training or features.",
+    "implementation": "Fit preprocessing on training folds only. For each prediction, exclude facts and outcomes unavailable at its decision time. A feature is not leakage just because it correlates with the target; its timing and availability matter.",
+    "illustration": "A post-level clear count is used to predict the level's first-attempt clear rate. The count reveals the outcome instead of describing what was known before release.",
+    "related": [
+      "point-in-time-feature-join",
+      "probability-calibration",
+      "evaluate-search-quality"
+    ],
+    "source": {
+      "title": "scikit-learn · Data leakage",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage"
+    }
+  },
+  {
+    "slug": "probability-calibration",
+    "title": "Probability Calibration",
+    "type": "term",
+    "category": "ML & Prediction",
+    "categoryId": "ml-prediction",
+    "aliases": [
+      "probability calibration",
+      "calibration curve",
+      "reliability diagram"
+    ],
+    "definition": "Agreement between predicted probabilities and observed outcome frequencies.",
+    "implementation": "Assess calibration on untouched, representative data. Show cohort sizes and uncertainty; a well-ranked model can still produce probabilities that are systematically too high or low.",
+    "illustration": "Among comparable predictions near 70%, about 70% should succeed over enough observations. A small cohort needs uncertainty intervals before its rate is interpreted.",
+    "related": [
+      "evaluate-search-quality",
+      "search-precision",
+      "cohort-analysis"
+    ],
+    "source": {
+      "title": "scikit-learn · Probability calibration",
+      "url": "https://scikit-learn.org/stable/modules/calibration.html"
+    }
+  },
+  {
+    "slug": "training-serving-skew",
+    "title": "Training-Serving Skew",
+    "type": "term",
+    "category": "ML & Prediction",
+    "categoryId": "ml-prediction",
+    "aliases": [
+      "training serving skew",
+      "training-serving skew",
+      "train serve skew"
+    ],
+    "definition": "A difference between feature values computed for training and those computed when predictions are made.",
+    "implementation": "Compare offline and live feature calculations for the same event. Keep transformations, defaults, time zones and version rules consistent. Investigate skew separately from changes in the population or outcome relationship.",
+    "illustration": "Offline features count retries from session starts, while the live pipeline counts them from level starts. Model inputs then differ for the same play history.",
+    "related": [
+      "point-in-time-feature-join",
+      "data-lineage",
+      "change-data-capture"
+    ],
+    "source": {
+      "title": "Google · ML production systems monitoring",
+      "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+    }
+  },
+  {
+    "slug": "screen-design-changes-with-simulations",
+    "title": "Screen Design Changes with Simulations",
+    "type": "workflow",
+    "category": "ML & Prediction",
+    "categoryId": "ml-prediction",
+    "aliases": [
+      "surrogate modeling",
+      "game simulation screening",
+      "bot simulation pilot"
+    ],
+    "definition": "Use repeatable bot simulations to shortlist game changes for more costly testing.",
+    "implementation": "Treat predictions as estimates of simulator outputs under a versioned game build, bot and seed policy. They do not establish human response or live balance. Use a model only if it reduces simulation cost without hiding missed cases.",
+    "documentedUse": "A shooter study compared model estimates with repeat simulations for 60 selected class pairings across 20 maps, using ten matches per case. Its confidence-interval results were mixed. This supports a narrow experiment on simulator outputs under that setup, not predictions of human response.",
+    "steps": [
+      "Choose one simulator output and a decision threshold, such as clear probability under a fixed bot. Version the build, bot policy, mechanics and seed set.",
+      "Run a baseline with repeated seeds. Keep the outcome distribution and estimate simulation noise, not just the mean.",
+      "If simulations are costly, train a simple surrogate to approximate those simulator outputs from design and state features. Fit preprocessing on training data only.",
+      "Hold out entire level families or design variants. Compare surrogate errors and ranking against fresh simulator runs on the same holdout.",
+      "Use predictions to shortlist changes under a fixed compute budget. Re-run every shortlisted change with fresh seeds and the same bot before drawing conclusions.",
+      "Review candidate changes with designers. Use human playtests for claims about player experience and do not automatically ship model recommendations."
+    ],
+    "related": [
+      "data-leakage",
+      "probability-calibration",
+      "bitemporal-data",
+      "evaluate-search-quality"
+    ],
+    "source": {
+      "title": "Research · Simulation-based shooter balancing",
+      "url": "https://arxiv.org/abs/2103.15451"
     }
   }
 ]
